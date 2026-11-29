@@ -6,8 +6,22 @@ status: open
 priority: 2
 tags[2]: "gh:unbraind/pm-rlm#69","github_author:unbraind"
 created_at: "2026-11-14T13:32:10Z"
-updated_at: "2026-11-15T11:48:49.139Z"
+updated_at: "2026-11-29T11:00:44.672Z"
 author: pm-github
+comments[6]{created_at,author,text}:
+  "2026-11-29T10:46:02.803Z",codex-agent,"Verified the November 14 release log and skipped mutation steps. The public registry records pm-rlm@2026.10.18 before the refusal. On November 26 the package request and release jobs both exchanged successfully, and npm provenance identifies this repository and release.yml on main. Replaying the original step and testing the package-owned operator guidance. The shared request and release implementations belong to pm-ops."
+  "2026-11-29T10:50:23.068Z",codex-agent,"The historical release and both current shared preflights reproduce the exchange 404 and exit 1 with a synthetic credential and the real caller coordinates. Shared runtime changes are tracked once in unbraind/pm-ops#336 (pm-rlm-o6z6). This package owns the caller contract, published setup guidance and refusal runbook. The release workflow publishes via npm; its Bun check verifies installation after publication. There is no package CLI, SDK, JSON or TOON exchange path."
+  "2026-11-29T10:52:14.453Z",codex-agent,"Revert proof in a disposable caller copy: each of 16 source mutations failed its selected test with one assertion. Restored previous README; substituted the shared workflow filename, a named environment, stage-only, or the wrong manifest package; removed id-token write, passed inherited secrets, or bypassed approval; sent the public check to the exchange endpoint, misclassified public 200, public 404, unknown status, or partial transfer, or let a lookup open the gate; restored the previous pilot evidence or substituted the request job for the actual publish job. Restored caller suite passed 10/10. The three new tests also all failed against untouched documentation. A live credential-free GET reported pm-rlm publicly listed, and the diagnostic still exited 1."
+  "2026-11-29T10:53:05.009Z",codex-agent,"Exact production evidence: failed release https://github.com/unbraind/pm-rlm/actions/runs/43586307784/job/132450529089; successful request https://github.com/unbraind/pm-rlm/actions/runs/45823447439/job/139945314832 and release https://github.com/unbraind/pm-rlm/actions/runs/45852072069/job/140022430632; https://registry.npmjs.org/-/npm/v1/attestations/pm-rlm@2026.11.26 names release.yml on main and the publish run. That publish used pm-ops v2026.11.22. The present caller pins v2026.11.24; this investigation did not dispatch a release or inspect npm account settings."
+  "2026-11-29T10:56:09.833Z",codex-agent,"Pinned pm test --run --progress passed its linked caller suite (10/10). Bun independently passed 10/10. The README in one npm-packed archive matched the source byte for byte both after npm installation with peer resolution omitted and after Bun installation in a separate plain directory. npm run typecheck, lint, and verify:release-publish-attestation passed. A clean-home strict pm health check with merge drivers passed. With host extensions enabled, strict health flagged the existing pm-github version skew (2026.11.27 versus pinned host 2026.11.21). The CI Deep workflow runs full npm and Bun gates on main or on its own schedule."
+  "2026-11-29T11:00:37.323Z",codex-agent,"Targeted Node suite passed 136/136 across ten files, zero skipped, cancelled or todo. Command: node --test --test-concurrency=2 test/ci-routing.test.ts test/evidence.test.ts test/readme.test.ts test/release-approval.test.ts test/release-workflow.test.ts test/review-r6.test.ts test/review-r8.test.ts test/round4.test.ts test/tooling.test.ts test/validation-portability.test.ts. Both November 26 accepted preflight step definitions, runners, permissions and environments match the current caller pin; the shell SHA-256 is 13f5bcd37e95512955c039828ad53d1cb211053fc33caaf0ed470d3c030295f4 in both jobs. The actual successful jobs were on the earlier pin. Local baseline identity/privacy check found zero violations."
+files[1]{path,scope}:
+  test/release-workflow.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/release-workflow.test.ts,project,codex-agent,"2026-11-29T10:50:19.289Z",local_mutation,fix/oidc-preflight-published-package
+docs[2]{path,scope}:
+  docs/release-caller-rollout.md,project
+  README.md,project
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-11-14T13:32:10Z"
