@@ -1,0 +1,12 @@
+id: pm-rlm-o6z6
+title: Track shared release OIDC refusal diagnostics in pm-ops
+description: "The reusable request and release preflight diagnostics belong to pm-ops. Track the shared workflow change in https://github.com/unbraind/pm-ops/issues/336 and verify its adoption when this caller receives a released pin."
+type: Task
+status: open
+priority: 2
+tags[2]: "area:release","gh:unbraind/pm-ops#336"
+created_at: "2026-11-29T10:48:29.186Z"
+updated_at: "2026-11-29T10:48:29.186Z"
+author: codex-agent
+github_url: "https://github.com/unbraind/pm-ops/issues/336"
+body: ""

@@ -58,12 +58,14 @@ To evaluate a source commit, start in the checkout and install the packed archiv
 )
 ```
 
-Automated npm publication requires the maintainer to configure a GitHub Actions
-[trusted publisher](https://docs.npmjs.com/trusted-publishers/) for this repository
-with workflow filename `release.yml` and select `npm publish` under **Allowed actions**.
+For the npm package `pm-rlm`, configure the GitHub Actions trusted publisher with
+organization `unbraind`, repository `pm-rlm`, workflow filename `release.yml`.
+Leave the environment name empty and select `npm publish` under **Allowed actions**.
 Trusted publishers created after September 3, 2026 default to
 `npm stage publish` only. `PM_RELEASE_APPROVED=true` gates daily and manual
-releases on `main`. The trusted publisher authorizes the workflow to publish to npm through OIDC. The workflow publishes with provenance.
+releases on `main`. The release job uses OIDC and publishes with provenance.
+See [npm's trusted publishing settings](https://docs.npmjs.com/trusted-publishers/)
+and the [exchange 404 diagnosis and verified release jobs](https://github.com/unbraind/pm-rlm/blob/main/docs/release-caller-rollout.md#diagnose-an-exchange-404).
 
 The package exports its SDK through `main` and `types` and registers commands
 with pm. It has no standalone `bin`: use `npx pm` or `bunx --bun pm` through
