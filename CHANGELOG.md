@@ -4,6 +4,7 @@
 
 ### Dependencies
 
+- Bump the pm-toolchain group across 1 directory with 3 updates
 - Bump unbraind/pm-ops/.github/workflows/daily-release.yml from 2026.11.22 to 2026.11.24 ([#102](https://github.com/unbraind/pm-rlm/pull/102))
 
 ## 2026.11.26 - 2026-11-26
