@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.12.3 - 2026-12-03
+
+### Dependencies
+
+- Bump @unbrained/pm-cli ([#111](https://github.com/unbraind/pm-rlm/pull/111))
+- Bump the dependencies group across 1 directory with 2 updates ([#109](https://github.com/unbraind/pm-rlm/pull/109))
+- Bump cross-spawn from 7.0.6 to 7.1.2 ([#110](https://github.com/unbraind/pm-rlm/pull/110))
+- Bump the pm-toolchain group with 2 updates ([#108](https://github.com/unbraind/pm-rlm/pull/108))
+
 ## 2026.11.30 - 2026-11-30
 
 ### Dependencies
