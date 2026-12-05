@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.5 - 2026-12-05
+
+### Dependencies
+
+- Bump pm-changelog ([#115](https://github.com/unbraind/pm-rlm/pull/115))
+- Bump @unbrained/pm-cli ([#113](https://github.com/unbraind/pm-rlm/pull/113))
+
 ## 2026.12.3 - 2026-12-03
 
 ### Dependencies
