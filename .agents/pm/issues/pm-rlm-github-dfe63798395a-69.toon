@@ -1,13 +1,16 @@
 id: pm-rlm-github-dfe63798395a-69
 title: Daily release OIDC preflight returns package not found for published pm-rlm
-description: "GH issue #69: https://github.com/unbraind/pm-rlm/issues/69 · author @unbraind · created 2026-11-14T13:32:10Z · updated 2026-11-14T13:32:10Z"
+description: "GH issue #69: https://github.com/unbraind/pm-rlm/issues/69 · author @unbraind · state reason completed · created 2026-11-14T13:32:10Z · updated 2026-11-29T11:27:15Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-rlm#69","github_author:unbraind"
 created_at: "2026-11-14T13:32:10Z"
-updated_at: "2026-11-29T11:00:44.672Z"
+updated_at: "2026-12-05T11:59:57.156Z"
+closed_at: "2026-11-29T11:27:15Z"
+completed_at: "2026-11-29T11:27:15Z"
 author: pm-github
+release: v2026.11.30
 comments[6]{created_at,author,text}:
   "2026-11-29T10:46:02.803Z",codex-agent,"Verified the November 14 release log and skipped mutation steps. The public registry records pm-rlm@2026.10.18 before the refusal. On November 26 the package request and release jobs both exchanged successfully, and npm provenance identifies this repository and release.yml on main. Replaying the original step and testing the package-owned operator guidance. The shared request and release implementations belong to pm-ops."
   "2026-11-29T10:50:23.068Z",codex-agent,"The historical release and both current shared preflights reproduce the exchange 404 and exit 1 with a synthetic credential and the real caller coordinates. Shared runtime changes are tracked once in unbraind/pm-ops#336 (pm-rlm-o6z6). This package owns the caller contract, published setup guidance and refusal runbook. The release workflow publishes via npm; its Bun check verifies installation after publication. There is no package CLI, SDK, JSON or TOON exchange path."
@@ -22,14 +25,15 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
 docs[2]{path,scope}:
   docs/release-caller-rollout.md,project
   README.md,project
-github_close_reason: ""
-github_closed_at: ""
+close_reason: "Closed on GitHub as completed on 2026-11-29T11:27:15Z; closing PR https://github.com/unbraind/pm-rlm/pull/103 (\"Clarify the pm-rlm release identity after an npm exchange 404\")"
+github_close_reason: "Closed on GitHub as completed on 2026-11-29T11:27:15Z; closing PR https://github.com/unbraind/pm-rlm/pull/103 (\"Clarify the pm-rlm release identity after an npm exchange 404\")"
+github_closed_at: "2026-11-29T11:27:15Z"
 github_created_at: "2026-11-14T13:32:10Z"
 github_link_only: false
 github_number: 69
-github_release: ""
-github_state: open
-github_state_reason: unspecified
-github_updated_at: "2026-11-14T13:32:10Z"
+github_release: v2026.11.30
+github_state: closed
+github_state_reason: completed
+github_updated_at: "2026-11-29T11:27:15Z"
 github_url: "https://github.com/unbraind/pm-rlm/issues/69"
 body: "[Exact Daily Release job](https://github.com/unbraind/pm-rlm/actions/runs/43586307784/job/132450529089) on `197a4e2a82df835613620d810b40a8b3fa138aab` refused the [OIDC preflight](https://github.com/unbraind/pm-rlm/blob/197a4e2a82df835613620d810b40a8b3fa138aab/.github/workflows/release.yml#L314-L406) with HTTP 404 (`OIDC token exchange error - package not found`) on November 14. It exited before bumping, committing, tagging, or publishing.\n\nThe public [npm registry metadata](https://registry.npmjs.org/pm-rlm/latest) independently returned HTTP 200 for the same unscoped name, version `2026.10.18), and matching repository. This is an authenticated exchange failure, not proof the public package is missing or that any particular trust setting is absent. The [historical release-gate record](https://github.com/unbraind/pm-rlm/blob/197a4e2a82df835613620d810b40a8b3fa138aab/.agents/pm/chores/pm-rlm-release-gate.toon) leaves publisher setup to the owner. PR #41 addressed a different tarball-path failure.\n\n**Expected / acceptance:** After reviewing the intended npm package, owner/repository, workflow filename, environment and allowed action against [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/), a permitted release job should verify the intended identity without a long-lived token. If it still fails, distinguish the exchange refusal from public package absence and keep the fail-closed behavior. Verify the preflight on the actual release identity before claiming a delivery. No settings, credentials, or release were changed during this review."

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Dependencies
+
+- Bump pm-changelog ([#115](https://github.com/unbraind/pm-rlm/pull/115))
+- Bump @unbrained/pm-cli ([#113](https://github.com/unbraind/pm-rlm/pull/113))
+
 ## 2026.12.3 - 2026-12-03
 
 ### Dependencies
@@ -10,6 +17,10 @@
 - Bump the pm-toolchain group with 2 updates ([#108](https://github.com/unbraind/pm-rlm/pull/108))
 
 ## 2026.11.30 - 2026-11-30
+
+### Fixed
+
+- Daily release OIDC preflight returns package not found for published pm-rlm ([pm-rlm-github-dfe63798395a-69](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-github-dfe63798395a-69.toon))
 
 ### Dependencies
 
