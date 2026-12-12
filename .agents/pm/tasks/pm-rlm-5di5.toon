@@ -3,18 +3,23 @@ title: Clear the moderate glob advisories in the development dependency graph
 description: "Dependabot reports two moderate advisories for glob 13.x (ignore patterns lack the braceExpandMax limit; an absolute ignore pattern is bypassed when root or cwd contain special characters), fixed in glob 14.0.6. glob 13 arrives only through development tooling (test-exclude; c8 12 depends on test-exclude 8, whose latest release still asks for glob ^13.0.6)."
 type: Task
 pm_format_version: 4
-status: open
+status: closed
 priority: 2
 tags[3]: dependencies,dev-tooling,security
 created_at: "2026-12-12T16:24:49.793Z"
-updated_at: "2026-12-12T16:24:49.793Z"
-assignee: orchestrator
+updated_at: "2026-12-12T17:45:27.019Z"
+closed_at: "2026-12-12T17:45:26.992Z"
+completed_at: "2026-12-12T17:45:26.992Z"
 author: orchestrator
 acceptance_criteria: No package-lock entry resolves glob below 14.0.6; CI including coverage passes; the Dependabot glob alerts close after merge.
 deferred_fields[2]{field,reason}:
   deadline,Small dependency hygiene change verified by CI
   estimated_minutes,Small dependency hygiene change verified by CI
+resolution: Implemented and merged in #127 (0f67b15).
+expected_result: The change described by this item is on main.
+actual_result: "Merged in #127 as 0f67b15; checks successful at head b0d0cf8: CodeQL, codeql, test (22), test (26)."
 files[2]{path,scope,note}:
   package.json,project,Scoped glob 14.0.9 overrides
   package-lock.json,project,Lock refreshed with --package-lock-only
+close_reason: "Delivered by #127 \"Clear the moderate glob advisories in the development dependency graph\" (merged as 0f67b15). Checks successful at the PR head b0d0cf8: CodeQL, codeql, test (22), test (26)."
 body: "Scoped npm overrides force glob 14.0.9 under test-exclude only, the pattern pm-ops#369 uses. No runtime dependency changes; other glob majors elsewhere in the tree are untouched."
