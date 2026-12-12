@@ -1,10 +1,14 @@
 # Changelog
 
-## 2026.12.11 - 2026-12-11
+## 2026.12.11 - 2026-12-12
 
 ### Fixed
 
 - Daily release OIDC preflight returns package not found for published pm-rlm ([pm-rlm-github-dfe63798395a-69](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-github-dfe63798395a-69.toon))
+
+### Closed
+
+- Closed: Daily gated issue sync is failing ([pm-rlm-github-dfe63798395a-119](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-github-dfe63798395a-119.toon))
 
 ### Dependencies
 
