@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Clear the moderate glob advisories in the development dependency graph ([pm-rlm-5di5](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/tasks/pm-rlm-5di5.toon))
+
 ## 2026.12.11 - 2026-12-12
 
 ### Fixed
