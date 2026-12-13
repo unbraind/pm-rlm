@@ -1,10 +1,15 @@
 # Changelog
 
-## Unreleased
+## 2026.12.13 - 2026-12-13
 
 ### Security
 
 - Clear the moderate glob advisories in the development dependency graph ([pm-rlm-5di5](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/tasks/pm-rlm-5di5.toon))
+
+### Dependencies
+
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#133](https://github.com/unbraind/pm-rlm/pull/133))
+- Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#132](https://github.com/unbraind/pm-rlm/pull/132))
 
 ## 2026.12.11 - 2026-12-12
 
