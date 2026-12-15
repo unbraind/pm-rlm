@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.15 - 2026-12-15
+
+### Dependencies
+
+- Bump the dependencies group across 1 directory with 2 updates ([#137](https://github.com/unbraind/pm-rlm/pull/137))
+- Bump the pm-toolchain group with 2 updates ([#136](https://github.com/unbraind/pm-rlm/pull/136))
+
 ## 2026.12.14 - 2026-12-14
 
 ### Dependencies
