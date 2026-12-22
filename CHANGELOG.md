@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.22 - 2026-12-22
+
+### Dependencies
+
+- Bump the codeql-action group across 1 directory with 2 updates ([#96](https://github.com/unbraind/pm-rlm/pull/96))
+
 ## 2026.12.21 - 2026-12-21
 
 ### Dependencies
