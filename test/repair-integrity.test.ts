@@ -248,14 +248,15 @@ test('prior repair contract refuses a substituted completed proof', async t => {
   const { workspace, request, ids, client } = await repairFixture(t, 1);
   const partial = repaired(await repairRlm({ ...request, budget_tokens: 0 }, { workspace }));
   const state = await new RlmLedger(workspace).load(request.source);
-  const forged = await prepareRlmRun(JSON.stringify({ part: { name: 'part0', question: 'A different intended question' } }), { workspace, question_item: partial.run, scope: { ids }, components: ['part0'], snapshot_only: true, settings: state.settings, reuse_identity: { tool_policy: 'repair-v1', model_policy: 'original-model', consent: blobDigest(partial.run) }, model: repairModel(ids[0]) });
+  const prepareDifferent = (run?: string) => prepareRlmRun(JSON.stringify({ part: { name: 'part0', question: 'A different intended question' } }), { workspace, question_item: partial.run, scope: { ids }, components: ['part0'], snapshot_only: true, settings: state.settings, reuse_identity: { tool_policy: 'repair-v1', model_policy: 'original-model', consent: blobDigest(partial.run) }, model: repairModel(ids[0]) }, undefined, run);
+  const forged = await prepareDifferent();
   await forged.engine.run();
   const journal = await repairJournal(client, partial.run);
   Object.assign(journal.targets[0], { phase: 'complete', child: forged.run, allowance: state.settings.budget_tokens, reason: '' });
   await client.update(partial.run, { description: 'RLM repair v1\n' + JSON.stringify(journal) });
   const result = repaired(await repairRlm({ ...request, source: partial.run, budget_tokens: 0 }, { workspace }));
   assert.deepEqual(result.gaps, ['part0']);
-  const canonical = await prepareRlmRun(JSON.stringify({ part: { name: 'part0', question: 'A different intended question' } }), { workspace, question_item: partial.run, scope: { ids }, components: ['part0'], snapshot_only: true, settings: state.settings, reuse_identity: { tool_policy: 'repair-v1', model_policy: 'original-model', consent: blobDigest(partial.run) }, model: repairModel(ids[0]) }, undefined, `${partial.run}-r0`);
+  const canonical = await prepareDifferent(`${partial.run}-r0`);
   await canonical.engine.run();
   journal.targets[0].child = canonical.run;
   await client.update(partial.run, { description: 'RLM repair v1\n' + JSON.stringify(journal) });
