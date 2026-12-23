@@ -11,6 +11,8 @@ const repository = 'unbraind/pm-rlm';
 const repositoryAtom = `github.repository == '${repository}'`;
 const approvalAtom = "vars.PM_RELEASE_APPROVED == 'true'";
 const mainAtom = "github.ref == 'refs/heads/main'";
+/** Main, or the release tag at which the pinned pm-ops workflow continues; that workflow verifies tag, actor and commit itself. */
+const continuationAtom = "(github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))";
 const workflowRoot = new URL('../.github/workflows/', import.meta.url);
 
 /** Narrow parsed YAML values without relying on an untyped workflow schema. */
@@ -98,6 +100,13 @@ function requiresAtom(condition: string, atom: string): boolean {
   const conjunction = logicalParts(source, '&&');
   if (conjunction.length > 1) return conjunction.some(part => requiresAtom(part, atom));
   return source.replace(/\s*==\s*/gu, ' == ').trim() === atom;
+}
+
+/** Whether a pure conjunction holds the exact main-or-release-tag operand, with no wider alternative anywhere. */
+function requiresContinuation(condition: string): boolean {
+  const source = unwrap(condition);
+  if (logicalParts(source, '||').length > 1) return false;
+  return logicalParts(source, '&&').some(part => part.trim() === continuationAtom);
 }
 
 /** Tokenize shell command boundaries without treating quoted log messages as commands. */
@@ -206,7 +215,7 @@ function inspectWorkflow(source: string, filename: string): string[] {
     if ((writable || publishes) && !requiresAtom(condition, repositoryAtom)) issues.push(`${location}: exact repository guard required`);
     if (condition.includes('github.repository_owner')) issues.push(`${location}: repository_owner is not a repository guard`);
     if (publishes && !requiresAtom(condition, approvalAtom)) issues.push(`${location}: publishing approval required`);
-    if (publishes && !requiresAtom(condition, mainAtom)) issues.push(`${location}: publishing requires main`);
+    if (publishes && !requiresAtom(condition, mainAtom) && !(canonical && requiresContinuation(condition))) issues.push(`${location}: publishing requires main`);
     for (const publication of commands.filter(command => command.registry)) {
       if (!publication.args.includes('--provenance') || publication.args.some(arg => arg === '--no-provenance' || arg.startsWith('--provenance='))) issues.push(`${location}: npm provenance required`);
       if (!(publication.args.includes('--access=public') || publication.args.some((arg, index) => arg === '--access' && publication.args[index + 1] === 'public'))) issues.push(`${location}: public npm access required`);
@@ -254,7 +263,21 @@ test('daily/manual release triggers and preparation gates remain enforced', () =
   const job = mapping(jobs.release);
   const enabled = mapping(job?.with)?.['release-enabled'];
   assert.equal(typeof enabled, 'string');
-  for (const atom of [repositoryAtom, approvalAtom, mainAtom]) assert.ok(requiresAtom(String(enabled), atom), `release must require ${atom}`);
+  for (const atom of [repositoryAtom, approvalAtom]) assert.ok(requiresAtom(String(enabled), atom), `release must require ${atom}`);
+  assert.ok(requiresContinuation(String(enabled)), `release must require ${continuationAtom}`);
+});
+
+test('only the SHA-pinned canonical workflow may publish at a release tag', () => {
+  const condition = `${repositoryAtom} && ${approvalAtom} && ${continuationAtom}`;
+  const permissions = { contents: 'write', 'id-token': 'write' };
+  const canonical = { uses: `unbraind/pm-ops/.github/workflows/daily-release.yml@${'a'.repeat(40)}`, permissions, with: { 'release-enabled': condition } };
+  assert.deepEqual(inspectWorkflow(fixture(canonical), 'release.yml'), []);
+  const main = /publishing requires main/u;
+  assert.match(inspectWorkflow(fixture({ ...publisher, if: condition }), 'local.yml').join('\n'), main);
+  assert.match(inspectWorkflow(fixture({ ...canonical, uses: 'unbraind/pm-ops/.github/workflows/daily-release.yml@main' }), 'branch.yml').join('\n'), main);
+  for (const widened of ["startsWith(github.ref, 'refs/tags/v')", "(github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))", "(github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'push')"]) {
+    assert.match(inspectWorkflow(fixture({ ...canonical, with: { 'release-enabled': `${repositoryAtom} && ${approvalAtom} && ${widened}` } }), 'release.yml').join('\n'), main, widened);
+  }
 });
 
 test('publishing delegates npm bootstrap to the SHA-pinned canonical workflow', () => {

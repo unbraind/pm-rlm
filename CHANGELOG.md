@@ -2,9 +2,14 @@
 
 ## Unreleased
 
+### Fixed
+
+- Authenticate CI release lookups and continue merged releases from their tag ([pm-rlm-ci-token-continuation](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-ci-token-continuation.toon))
+
 ### Dependencies
 
-- Bump the dependencies group across 1 directory with 3 updates
+- Bump the dependencies group across 1 directory with 3 updates ([#145](https://github.com/unbraind/pm-rlm/pull/145))
+- Bump the pm-toolchain group with 2 updates ([#150](https://github.com/unbraind/pm-rlm/pull/150))
 
 ## 2026.12.23 - 2026-12-23
 
