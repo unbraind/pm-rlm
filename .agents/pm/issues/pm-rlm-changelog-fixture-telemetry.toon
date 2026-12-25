@@ -1,0 +1,26 @@
+id: pm-rlm-changelog-fixture-telemetry
+title: Changelog automation test starts no telemetry
+description: The changelog automation test ran the pm CLI with telemetry switched on in its temporary home folder.
+type: Issue
+status: closed
+priority: 2
+tags[3]: ci,flaky,telemetry
+created_at: "2026-12-25T08:20:23.063Z"
+updated_at: "2026-12-25T08:20:26.950Z"
+deadline: "2026-12-29T00:00:00.000Z"
+closed_at: "2026-12-25T08:20:26.895Z"
+completed_at: "2026-12-25T08:20:26.895Z"
+author: claude-orchestrator
+estimated_minutes: 30
+acceptance_criteria: The test asserts that no telemetry folder is created in the temporary home. The dependabot auto-merge job has a time limit of 5 minutes.
+severity: medium
+repro_steps: Run test/automation-changelog.test.ts on a busy machine.
+resolution: "The commands of the test run with telemetry and error reporting switched off, and the auto-merge job has a time limit."
+expected_result: No telemetry folder is created and the cleanup always succeeds.
+actual_result: The new assertion fails on the previous version and passes now.
+component: tests
+files[2]{path,scope}:
+  test/automation-changelog.test.ts,project
+  .github/workflows/dependabot-auto-merge.yml,project
+close_reason: "Fixed the changelog automation test, which no longer starts telemetry in its temporary folder"
+body: "A background telemetry process could still write while the test removed its folder, so the cleanup failed with ENOTEMPTY and stopped a release check. The dependabot auto-merge job also had no time limit."
