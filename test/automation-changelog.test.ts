@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { devNull, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -42,7 +42,7 @@ test('the configured sync regeneration passes the package changelog check in a r
   const script = postImportScript(readFileSync(join(root, '.github/workflows/pm-github-sync.yml'), 'utf8'));
   const directory = mkdtempSync(join(tmpdir(), 'automation-changelog-'));
   const inherited = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(?:GIT_|PM_(?:PATH|GLOBAL_PATH)$|npm_config_(?:userconfig|allow_scripts)$|NODE_TEST_CONTEXT$)/i.test(key)));
-  const environment: NodeJS.ProcessEnv = { ...inherited, HOME: join(directory, 'home'), PM_PATH: join(directory, '.agents/pm'), GIT_CEILING_DIRECTORIES: dirname(directory), GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1', NPM_CONFIG_USERCONFIG: devNull };
+  const environment: NodeJS.ProcessEnv = { ...inherited, HOME: join(directory, 'home'), PM_TELEMETRY_DISABLED: '1', PM_SENTRY_DISABLED: '1', PM_PATH: join(directory, '.agents/pm'), GIT_CEILING_DIRECTORIES: dirname(directory), GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1', NPM_CONFIG_USERCONFIG: devNull };
   for (const key of Object.keys(environment)) if (/TOKEN|SECRET|PASSWORD|CREDENTIAL|API_KEY|NPM_MEDIA_SERVER/i.test(key)) delete environment[key];
   /** Run the real package tools and surface only their failed output. */
   function run(command: string, args: string[]): void {
@@ -67,6 +67,7 @@ test('the configured sync regeneration passes the package changelog check in a r
     const changelog = readFileSync(join(directory, 'CHANGELOG.md'), 'utf8');
     assert.match(changelog, /^# Changelog/m);
     assert.match(changelog, /Synthetic delivered change/);
+    assert.equal(existsSync(join(directory, 'home/.pm-cli/runtime/telemetry')), false, 'the fixture must not start telemetry');
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
