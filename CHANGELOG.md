@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.27 - 2026-12-27
+
+### Dependencies
+
+- Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#157](https://github.com/unbraind/pm-rlm/pull/157))
+
 ## 2026.12.26 - 2026-12-26
 
 ### Fixed
