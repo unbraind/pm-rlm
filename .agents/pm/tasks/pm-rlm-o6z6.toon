@@ -2,11 +2,17 @@ id: pm-rlm-o6z6
 title: Track shared release OIDC refusal diagnostics in pm-ops
 description: "The reusable request and release preflight diagnostics belong to pm-ops. Track the shared workflow change in https://github.com/unbraind/pm-ops/issues/336 and verify its adoption when this caller receives a released pin."
 type: Task
-status: open
+status: closed
 priority: 2
 tags[2]: "area:release","gh:unbraind/pm-ops#336"
 created_at: "2026-11-29T10:48:29.186Z"
-updated_at: "2026-11-29T10:48:29.186Z"
+updated_at: "2026-12-28T15:53:35.537Z"
+closed_at: "2026-12-28T15:53:35.511Z"
+completed_at: "2026-12-28T15:53:35.511Z"
 author: codex-agent
+resolution: "Superseded by work in another package. The released reusable caller carried the shared npm OIDC refusal diagnostics, and the package documented the matched recovery path."
+expected_result: The acceptance criteria of this item are met on main.
+actual_result: "Checked on main on 2026-12-23: .github/workflows/release.yml:27; docs/release-caller-rollout.md:24"
+close_reason: "Superseded by work in another package. The released reusable caller carried the shared npm OIDC refusal diagnostics, and the package documented the matched recovery path."
 github_url: "https://github.com/unbraind/pm-ops/issues/336"
 body: ""

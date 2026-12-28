@@ -2,13 +2,19 @@ id: pm-rlm-sdk-settings
 title: Adopt revision-safe SDK settings sections
 description: "Replace private RLM settings parsing and workspace mutation with public section receipts and compare-and-set writes, retaining domain validation and flag precedence."
 type: Chore
-status: in_progress
+status: closed
 priority: 1
 tags[3]: concurrency,sdk-adoption,settings
 created_at: "2026-11-06T12:10:09.663Z"
-updated_at: "2026-11-06T15:21:03.703Z"
+updated_at: "2026-12-28T15:53:21.841Z"
+closed_at: "2026-12-28T15:53:21.806Z"
+completed_at: "2026-11-06T19:08:42.000Z"
 author: codex-sol
 acceptance_criteria: "Real no-git SDK trackers cover stored/default receipts, typed malformed refusals, cross-process stale writes without history changes, sibling/core preservation and command/library parity."
+release: v2026.11.19
+resolution: "Duplicate of the entry for this item, which the changelog already lists. RLM used revision-safe SDK settings reads and writes, with regressions for stale writes and sibling preservation."
+expected_result: The acceptance criteria of this item are met on main.
+actual_result: "Checked on main on 2026-12-23: src/settings.ts:1; test/settings-sections.test.ts:83; .agents/pm/chores/pm-rlm-sdk-settings.toon"
 comments[13]{created_at,author,text}:
   "2026-11-06T12:10:17.334Z",codex-sol,"Read companion pm-cli-website-8opm (G3) and pm-cli-website-m8dy (G4) without mutation. G4 names other packages; apply adapter-parity criteria only to RLM. Plan: SDK readSettingsSection/writeSettingsSection with read revision, typed host refusals, retained package validation/privacy, real no-git trackers and OS-process race tests. Installed pinned SDK 2026.11.4 exports both APIs; public registry currently reports 2026.11.6. No dependency bump planned."
   "2026-11-06T12:15:29.498Z",codex-sol,"Implementation replaces raw settings parsing and custom mutateWorkspaceSettings with readSettingsSection/writeSettingsSection and expectedRevision. Retained defaults, numeric/model/transport validation, flag precedence and credential-reference/privacy rules because SDK sections are domain-neutral. Preserved typed malformed/invalid SDK errors. Peer and manifest floors raised to the already pinned 2026.11.4; development pin unchanged. Targeted run: 18/18 pass; typecheck and lint pass. Revert verification runs only in disposable source copies."
@@ -36,4 +42,5 @@ tests[2]{command,scope,pm_context_mode,workspace_context_mode,provenance{author,
   node test/settings-proof.ts,project,none,snapshot,codex-sol,"2026-11-06T12:16:53.749Z",local_mutation,rlm-revision-safe-settings
 docs[1]{path,scope}:
   README.md,project
+close_reason: "Duplicate of the entry for this item, which the changelog already lists. RLM used revision-safe SDK settings reads and writes, with regressions for stale writes and sibling preservation."
 body: ""

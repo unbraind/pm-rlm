@@ -2,11 +2,11 @@ id: pm-rlm-toolchain-1104
 title: Adopt the November 4 pm toolchain contracts
 description: "Update the grouped toolchain and diagnose new SDK contract failures in https://github.com/unbraind/pm-rlm/pull/58."
 type: Chore
-status: in_progress
+status: open
 priority: 2
 tags[3]: dependencies,migration,sdk
 created_at: "2026-11-04T18:55:38.663Z"
-updated_at: "2026-11-09T17:59:31.187Z"
+updated_at: "2026-12-28T15:53:39.676Z"
 author: codex-toolchain-1104
 acceptance_criteria: "Exact November 4 toolchain pins; targeted regressions, test, coverage, typecheck and lint pass; tracked build and changelog are current."
 comments[7]{created_at,author,text}:
