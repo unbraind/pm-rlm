@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Explain every option in the help ([pm-rlm-option-help](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/tasks/pm-rlm-option-help.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group with 3 updates ([#162](https://github.com/unbraind/pm-rlm/pull/162))
+
 ## 2026.12.28 - 2026-12-28
 
 ### Other
