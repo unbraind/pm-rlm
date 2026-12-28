@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Explain every option in the help ([pm-rlm-option-help](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/tasks/pm-rlm-option-help.toon))
+
 ## 2026.12.28 - 2026-12-28
 
 ### Other

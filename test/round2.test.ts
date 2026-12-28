@@ -41,7 +41,7 @@ test('malformed scope JSON identifies the flag', async t => {
   const { workspace } = await tracker(t);
   const context = { command: 'rlm run', pm_root: workspace, args: ['q'], options: { scope: '{' }, global: { author: 'rlm-test' } } as CommandHandlerContext;
   await assert.rejects(runCommand('run', context), { exitCode: 2, message: 'rlm invalid: Invalid --scope JSON' });
-  await assert.rejects(runCommand('run', { ...context, options: { scope: '' } }), { exitCode: 2, message: 'rlm invalid: Expected nonempty text' });
+  await assert.rejects(runCommand('run', { ...context, options: { scope: '' } }), { exitCode: 2, message: 'rlm invalid: --scope needs one value that is not empty' });
   await writeFile(getSettingsPath(workspace), '{');
   await assert.rejects(runCommand('run', { ...context, options: {} }), { exitCode: 2, code: 'settings_section_document_malformed' });
 });
