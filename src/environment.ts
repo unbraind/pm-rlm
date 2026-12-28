@@ -69,6 +69,7 @@ export class RlmContext {
   private readonly items: readonly RlmItem[];
   private readonly certificate: PmCompleteListCertificate;
   private readonly aggregateVersion: 1 | 2;
+  /** Tokens still allowed for reads. Each delivered read charges its whole estimated size, and a read larger than this is refused rather than cut. */
   remaining: number;
   /** Retain a certified snapshot and charge only successful reads. */
   constructor(workspace: string, items: readonly RlmItem[], certificate: PmCompleteListCertificate, remaining: number, aggregateVersion: 1 | 2 = 2) {

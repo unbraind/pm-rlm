@@ -31,6 +31,7 @@ export interface RlmAnswerReport {
 }
 /** Safe actionable refusals never repeat rejected input or filesystem diagnostics. */
 export class RlmInvariantError extends RlmError {
+  /** The fixed sentence describing an acceptable declaration; it is the same whichever of the two codes was raised. */
   readonly remedy: string;
   /** Distinguish invalid declarations from invalid generated receipts. */
   constructor(code: 'invalid' | 'incomplete' = 'invalid') {

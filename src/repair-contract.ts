@@ -15,6 +15,7 @@ export interface RlmRepairCheckpoint {
 }
 /** Stable refusals never include untrusted text or operational paths. */
 export class RlmRepairError extends RlmError {
+  /** The action that fits the code: keep the source in scope, wait for the peer, or supply a complete request. It names no path. */
   readonly remedy: string;
   /** Keep the reason machine-readable and the corrective action safe for agents. */
   constructor(code: RlmError['code'] = 'invalid') {
