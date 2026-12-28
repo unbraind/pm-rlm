@@ -2,11 +2,11 @@ id: pm-rlm-packed-timing
 title: Keep packed npm evaluation within its unchanged subprocess bound
 description: "During toolchain candidate validation, the standalone packed npm consumer completed installation and earlier SDK/CLI exercises, then its eval-sdk.ts subprocess exceeded 300000 ms. The packed Bun consumer passed. Diagnose startup, storage and shared-load costs without changing the 20-question evaluation, assertions or deadlines."
 type: Task
-status: in_progress
+status: open
 priority: 3
 tags[2]: ci,performance
 created_at: "2026-10-26T21:57:04.245Z"
-updated_at: "2026-11-16T00:37:06.846Z"
+updated_at: "2026-12-28T15:53:42.022Z"
 author: codex-agent
 acceptance_criteria: Both packed consumers complete all existing checks within unchanged bounds; distinguish assertion failures from timeouts.
 comments[8]{created_at,author,text}:

@@ -2,8 +2,14 @@
 
 ## Unreleased
 
+### Fixed
+
+- Daily release never publishes: npm reads release-artifact/package.tgz as a GitHub repository ([pm-rlm-49sb](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-49sb.toon)) (recorded late, declared release v2026.11.19)
+
 ### Other
 
+- Adopt the released reusable Daily Release caller ([pm-rlm-release-caller-rollout](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/tasks/pm-rlm-release-caller-rollout.toon)) (recorded late, declared release v2026.11.19)
+- Use the unbrained commit identity ([pm-rlm-identity-unbrained](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/chores/pm-rlm-identity-unbrained.toon)) (recorded late, declared release v2026.11.20)
 - Explain every option in the help ([pm-rlm-option-help](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/tasks/pm-rlm-option-help.toon))
 
 ### Dependencies
