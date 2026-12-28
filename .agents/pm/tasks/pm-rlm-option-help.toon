@@ -2,14 +2,19 @@ id: pm-rlm-option-help
 title: Explain every option in the help
 description: "The help described an option by its own name, the needed ones were not marked, and a refusal did not say which one was missing."
 type: Task
-status: in_progress
+status: closed
 priority: 2
 tags[2]: agent-ux,help
 created_at: "2026-12-28T10:50:22.283Z"
-updated_at: "2026-12-28T11:13:55.619Z"
+updated_at: "2026-12-28T12:04:52.353Z"
+closed_at: "2026-12-28T12:04:49.156Z"
+completed_at: "2026-12-28T12:04:49.156Z"
 author: pi-agent
 estimated_minutes: 40
 acceptance_criteria: Every option and argument has an explanation; pm knows which options a command needs and names a missing one; an empty value is refused with the name of its option; a test keeps this
+resolution: A table explains each option and argument; needed options are declared to pm; refusals name their option
+expected_result: An agent can call each command from its help alone
+actual_result: The checker of the companion finds no gap; the help test and the command suites pass; the texts were read against the code
 comments[2]{created_at,author,text}:
   "2026-12-28T11:10:18.897Z",pi-agent,"A table explains each option, switch and argument of the twelve rlm commands, with a second text for --budget-tokens where it is a declared budget instead of a run limit; the needed options are declared to pm so it refuses a call without them (missing_required_option), and an empty value is refused with the name of its option. The new help test lists the needed options per command; the command suites pass. No behaviour changed otherwise."
   "2026-12-28T11:13:23.221Z",pi-agent,The two revert proofs on the CLI operand readers follow the new source text; both still fail their regression when the invariant is removed (checked against test/round4.test.ts).
@@ -20,4 +25,5 @@ files[4]{path,scope,note}:
   test/round2.test.ts,project,the empty --scope refusal now names the option
 tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   node --test test/help.test.ts,project,pi-agent,"2026-12-28T11:10:14.031Z",local_mutation,fix/option-help
+close_reason: Every option is explained in the help
 body: ""
