@@ -20,6 +20,7 @@ export interface RlmReconcileOptions extends Omit<RlmRunOptions, 'components' | 
 }
 /** Typed admission or integrity refusal with a safe corrective action. */
 export class RlmReconcileError extends RlmError {
+  /** The corrective action chosen where the error is thrown, because the code alone does not say what to change. */
   readonly remedy: string;
   /** Preserve a stable category without exposing provider diagnostics. */
   constructor(code: RlmError['code'], message: string, remedy: string) { super(code, message); this.remedy = remedy; }
