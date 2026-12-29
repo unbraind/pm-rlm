@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import { certifyCompleteListResult, getHistoryPath, hashDocument, hashHistoryStream, locateItem, mutateItemWithHistoryContext, normalizeItemId, readHistoryEntries, readLocatedItem, readSettings, resolveItemTypeRegistry, resolveTransactionSchema, verifyHistoryEntries } from '@unbrained/pm-cli/sdk';
+import { certifyCompleteListResult, getActiveExtensionRegistrations, getHistoryPath, hashDocument, hashHistoryStream, locateItem, mutateItemWithHistoryContext, normalizeItemId, readHistoryEntries, readLocatedItem, readSettings, resolveItemTypeRegistry, resolveTransactionSchema, verifyHistoryEntries } from '@unbrained/pm-cli/sdk';
 import { blobDigest } from './blobs.ts';
 import { emptyRootSlice, initialRlmCharge, prepareRlmRun, replayRlm, RlmEngine, RLM_VERSIONS } from './engine.ts';
 import { HttpModel } from './adapters.ts';
@@ -68,7 +68,7 @@ async function hasUntrackedChild(ledger: RlmLedger, run: string, checkpoint: Rlm
 async function row(ledger: RlmLedger, id: string): Promise<(RlmItem & { body: string }) | undefined> {
   const settings = await readSettings(ledger.workspace);
   const schema = await resolveTransactionSchema(ledger.workspace, settings);
-  const registry = resolveItemTypeRegistry({ ...settings, item_types: { definitions: [...settings.item_types.definitions, ...schema.typeDefinitionsFromFile] } });
+  const registry = resolveItemTypeRegistry({ ...settings, item_types: { definitions: [...settings.item_types.definitions, ...schema.typeDefinitionsFromFile] } }, getActiveExtensionRegistrations());
   const located = await locateItem(ledger.workspace, id, settings.id_prefix, settings.item_format, registry.type_to_folder);
   if (located === null) return undefined;
   const { document } = await readLocatedItem(located, { schema: schema.schema });
