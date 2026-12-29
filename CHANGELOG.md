@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Run the Bun gate of CI Deep at quick depth ([pm-rlm-quick-bun-gate](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-quick-bun-gate.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group with 2 updates ([#167](https://github.com/unbraind/pm-rlm/pull/167))
+
 ## 2026.12.29 - 2026-12-29
 
 ### Fixed
