@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- A question over the project leaves out items of package types ([pm-rlm-package-types](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-package-types.toon))
 - Daily release never publishes: npm reads release-artifact/package.tgz as a GitHub repository ([pm-rlm-49sb](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-49sb.toon)) (recorded late, declared release v2026.11.19)
 
 ### Other

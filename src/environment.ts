@@ -1,6 +1,7 @@
-import { certifyCompleteListResult, getHistoryPath, PmClient, readHistoryEntries, verifyHistoryEntries } from '@unbrained/pm-cli/sdk';
+import { certifyCompleteListResult, getHistoryPath, readHistoryEntries, verifyHistoryEntries } from '@unbrained/pm-cli/sdk';
 import { aggregateItems } from './aggregates.ts';
 import { estimateTokens, integer, record, RlmError, sdkRead, text } from './errors.ts';
+import { readWithPackageTypes } from './package-types.ts';
 import type { RlmAggregate, RlmFilter, RlmItem, RlmRead, RlmSlice } from './types.ts';
 import type { PmCompleteListCertificate } from '@unbrained/pm-cli/sdk';
 
@@ -144,9 +145,9 @@ export async function createRlmContext(options: RlmContextOptions): Promise<RlmC
   const corpus = await readCorpus(options.workspace);
   return new RlmContext(options.workspace, corpus.items.filter(item => matches(item, parseFilter(options.scope ?? {}))), corpus.complete_list, options.budget);
 }
-/** Read all statuses and fields with explicit complete-list certification. */
+/** Read all types, statuses and fields with explicit complete-list certification. */
 export async function readCorpus(workspace: string): Promise<{ items: RlmItem[]; complete_list: PmCompleteListCertificate }> {
-  return sdkRead(async () => certifiedRlmCorpus(await new PmClient({ pmRoot: workspace, noExtensions: true }).listAllComplete({ includeBody: true })));
+  return sdkRead(async () => certifiedRlmCorpus(await readWithPackageTypes(workspace, client => client.listAllComplete({ includeBody: true }))));
 }
 /** Certify and detach an explicitly supplied environment without tracker or cache writes. */
 export function certifiedRlmCorpus(input: unknown): { items: RlmItem[]; complete_list: PmCompleteListCertificate } {
