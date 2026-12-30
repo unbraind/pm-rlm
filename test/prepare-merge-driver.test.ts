@@ -62,7 +62,7 @@ function stubPm(name: string, status: number, body = ""): string {
   mkdirSync(bin);
   writeFileSync(join(bin, "pm"), `#!/bin/sh\n${body}\nexit ${status}\n`);
   chmodSync(join(bin, "pm"), 0o755);
-  return bin;
+  return `${bin}:${hostPath}`;
 }
 
 /**
