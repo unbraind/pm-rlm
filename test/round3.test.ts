@@ -39,12 +39,12 @@ test('non-OK streaming bodies are canceled promptly', async t => {
   });
   const model = new HttpModel(await readRlmSettings(workspace, { endpoint }));
   const request = { prompt: 'fixture', context_tokens: 32768, max_output_tokens: 512 };
-  await assert.rejects(model.complete(request), { code: 'model', message: 'Model endpoint refused the request' });
+  await assert.rejects(model.complete(request), { code: 'model', message: 'Model endpoint returned HTTP 503; check the configured model and provider access' });
   assert.ok(closed);
   const ended = await Promise.race([closed.then(() => true), new Promise<boolean>(resolve => { const timer = setTimeout(() => resolve(false), 1000); timer.unref(); })]);
   assert.equal(ended, true);
   bodyless = true;
-  await assert.rejects(model.complete(request), { code: 'model', message: 'Model endpoint refused the request' });
+  await assert.rejects(model.complete(request), { code: 'model', message: 'Model endpoint returned HTTP 304; check the configured model and provider access' });
 });
 
 /** Interrupted or malformed spawn observations refuse replay with its documented typed error. */
