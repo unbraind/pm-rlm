@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Dependencies
+
+- Bump minimatch from 11.0.12 to 11.0.31
+
 ## 2026.12.31 - 2026-12-31
 
 ### Dependencies
