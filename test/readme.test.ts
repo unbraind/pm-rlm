@@ -12,12 +12,12 @@ test('trusted publishing requires the direct-publish allowed action', () => {
   assert.match(readme, /https:\/\/docs\.npmjs\.com\/trusted-publishers\//);
 });
 
-test('documented archive installs guard setup and verify the installed version', t => {
-  const readme = readFileSync('README.md', 'utf8').replaceAll('\r\n', '\n');
-  const blocks = [...readme.matchAll(/^```sh\n([\s\S]*?)^```$/gm)]
+test('maintainer archive instructions guard setup and verify the installed version', t => {
+  const guide = readFileSync('docs/release-caller-rollout.md', 'utf8').replaceAll('\r\n', '\n');
+  const blocks = [...guide.matchAll(/^```sh\n([\s\S]*?)^```$/gm)]
     .map(match => match[1])
     .filter(block => /^[ \t]*(?:tarball=|(?:npm install|bun add) "\$archive")/m.test(block));
-  assert.ok(blocks.length > 0, 'The README must document an archive installation');
+  assert.ok(blocks.length > 0, 'The maintainer guide must document an archive installation');
   const source = mkdtempSync(join(tmpdir(), 'readme-pack-'));
   t.after(() => rmSync(source, { recursive: true, force: true }));
   writeFileSync(join(source, 'package.tgz'), 'synthetic archive');

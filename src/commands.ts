@@ -10,7 +10,7 @@ import { evaluateRlm, RlmEvalError } from './evaluation.ts';
 import { reconcileRlm, parseReconcileArms, RlmReconcileError } from './reconcile.ts';
 import { adaptiveRlm, parseQuestionStructure, RlmAdaptiveError } from './adaptive.ts';
 import { parseComponents, RlmEvidenceError } from './evidence.ts';
-import { createPmCliExpectedError, isPmCliExpectedError } from '@unbrained/pm-cli/sdk';
+import { createPmCliExpectedError, isPmCliExpectedError, readSettings } from '@unbrained/pm-cli/sdk';
 import { defineCommand } from '@unbrained/pm-cli/sdk/authoring';
 import type { CommandHandlerContext, ExtensionApi, FlagDefinition } from '@unbrained/pm-cli/sdk/authoring';
 import { parseFilter } from './environment.ts';
@@ -52,8 +52,13 @@ export async function runCommand(command: string, ctx: CommandHandlerContext): P
   try {
     const argument = operand(ctx.args[0], 'The command argument');
     if (command === 'verify-answer') return { ...await verifyRlmAnswer(await readAnswerContract(argument), { environment: await readAnswerContract(operand(ctx.options.environment, '--environment'), 16777216) }) };
+    if (command === 'evidence') return { ...await evidenceRlm(ctx.pm_root, argument) };
+    if (command === 'tree') return await treeRlm(ctx.pm_root, argument, ctx.options.full === true);
+    if (command === 'replay') return { ...await replayRlm(ctx.pm_root, argument) };
+    const author = ctx.global.author ?? process.env.PM_AUTHOR ?? ((await readSettings(ctx.pm_root)).author_default || undefined);
+    if (command === 'resume') return { ...await resumeRlm(ctx.pm_root, argument, undefined, author) };
     if (command === 'repair' || command === 'repair-resume') {
-      const options = { workspace: ctx.pm_root, author: ctx.global.author };
+      const options = { workspace: ctx.pm_root, author };
       let result;
       if (command === 'repair-resume') result = await resumeRepairRlm(argument, options);
       else {
@@ -71,12 +76,8 @@ export async function runCommand(command: string, ctx: CommandHandlerContext): P
         if (input === null || typeof input !== 'object' || Array.isArray(input) || Object.values(input).some(value => typeof value !== 'string')) throw new Error();
         sources = input as Record<string, string>;
       } catch { throw new RlmEvalError('invalid', 'Invalid evaluation input', 'Supply a readable suite JSON file and --sources as a JSON object of source id to tracker root'); }
-      return evaluationOutput(await evaluateRlm(suite, { workspace: ctx.pm_root, sources, id: operand(ctx.options.id, '--id'), model: operand(ctx.options.model, '--model'), full: ctx.options.full === true, endpoint: ctx.options.endpoint === undefined ? undefined : operand(ctx.options.endpoint, '--endpoint'), author: ctx.global.author }));
+      return evaluationOutput(await evaluateRlm(suite, { workspace: ctx.pm_root, sources, id: operand(ctx.options.id, '--id'), model: operand(ctx.options.model, '--model'), full: ctx.options.full === true, endpoint: ctx.options.endpoint === undefined ? undefined : operand(ctx.options.endpoint, '--endpoint'), author }));
     }
-    if (command === 'evidence') return { ...await evidenceRlm(ctx.pm_root, argument) };
-    if (command === 'tree') return await treeRlm(ctx.pm_root, argument, ctx.options.full === true);
-    if (command === 'resume') return { ...await resumeRlm(ctx.pm_root, argument, undefined, ctx.global.author) };
-    if (command === 'replay') return { ...await replayRlm(ctx.pm_root, argument) };
     if (command !== 'reuse' && command !== 'run' && command !== 'adaptive' && command !== 'reconcile') throw new RlmError('invalid', 'Unknown rlm command');
     const settings: Partial<RlmSettings> = {};
     for (const [option, setting] of [['maxDepth', 'max_depth'], ['maxCalls', 'max_calls'], ['budgetTokens', 'budget_tokens']] as const) {
@@ -96,7 +97,7 @@ export async function runCommand(command: string, ctx: CommandHandlerContext): P
       catch { throw new RlmReuseError('identity'); }
     }
     if (command === 'reuse') {
-      const result = await reuseRlm(argument, { workspace: ctx.pm_root, scope, settings, reuse_identity: parseReuseIdentity(reuse_identity), selection: { run: operand(ctx.options.from, '--from'), call: operand(ctx.options.call, '--call') }, author: ctx.global.author });
+      const result = await reuseRlm(argument, { workspace: ctx.pm_root, scope, settings, reuse_identity: parseReuseIdentity(reuse_identity), selection: { run: operand(ctx.options.from, '--from'), call: operand(ctx.options.call, '--call') }, author });
       return ctx.options.full === true ? { ...result } : compactReuseResult(result);
     }
     if (command === 'reconcile') {
@@ -104,16 +105,16 @@ export async function runCommand(command: string, ctx: CommandHandlerContext): P
       try { declaration = JSON.parse(operand(ctx.options.plan, '--plan')) as Record<string, unknown>; }
       catch { throw new RlmReconcileError('invalid', 'Invalid --plan JSON', 'Supply --plan with structure and two arms'); }
       const structure = parseQuestionStructure(declaration?.structure);
-      return { ...await reconcileRlm(argument, { workspace: ctx.pm_root, structure, arms: parseReconcileArms(declaration.arms, structure.map(part => part.name)), reserved_tokens: numericOperand(ctx.options.budgetTokens, '--budget-tokens'), scope, settings, author: ctx.global.author }) };
+      return { ...await reconcileRlm(argument, { workspace: ctx.pm_root, structure, arms: parseReconcileArms(declaration.arms, structure.map(part => part.name)), reserved_tokens: numericOperand(ctx.options.budgetTokens, '--budget-tokens'), scope, settings, author }) };
     }
     if (command === 'adaptive') {
       let structure: unknown;
       try { structure = JSON.parse(operand(ctx.options.structure, '--structure')); }
       catch { throw new RlmAdaptiveError('invalid', 'Invalid --structure JSON', 'Supply --structure as an array of {name,question} parts'); }
       if (ctx.options.budgetTokens === undefined) throw new RlmAdaptiveError('invalid', 'Missing declared budget', 'Supply --budget-tokens as an unsigned decimal integer, including zero');
-      return { ...await adaptiveRlm(argument, { workspace: ctx.pm_root, structure: parseQuestionStructure(structure), remaining_tokens: numericOperand(ctx.options.budgetTokens, '--budget-tokens'), scope, settings, author: ctx.global.author }) };
+      return { ...await adaptiveRlm(argument, { workspace: ctx.pm_root, structure: parseQuestionStructure(structure), remaining_tokens: numericOperand(ctx.options.budgetTokens, '--budget-tokens'), scope, settings, author }) };
     }
-    return { ...await runRlm(argument, { workspace: ctx.pm_root, scope, settings, reuse_identity, ...(ctx.options.components === undefined ? {} : { components: componentOperand(ctx.options.components) }), author: ctx.global.author }) };
+    return { ...await runRlm(argument, { workspace: ctx.pm_root, scope, settings, reuse_identity, ...(ctx.options.components === undefined ? {} : { components: componentOperand(ctx.options.components) }), author }) };
   } catch (error) {
     if (isPmCliExpectedError(error) && String(error.code).startsWith('settings_section_')) throw error;
     const code = error instanceof RlmError ? error.code : 'invalid';

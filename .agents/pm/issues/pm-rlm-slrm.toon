@@ -1,0 +1,25 @@
+id: pm-rlm-slrm
+title: Resolve CLI model ledger authors from project defaults
+description: Writing rlm commands pass only the global author to execution. Apply the host author precedence and preserve harness identities for ledger writes.
+type: Issue
+status: closed
+priority: 2
+tags: []
+created_at: "2026-12-31T17:42:52.954Z"
+updated_at: "2026-12-31T17:52:19.101Z"
+closed_at: "2026-12-31T17:52:19.079Z"
+completed_at: "2026-12-31T17:52:19.079Z"
+author: codex-agent
+resolution: One line in commands.ts before the commands that write; reading commands do not need an author.
+expected_result: Runs and calls name the author of the project.
+actual_result: "The regression covers the option, PM_AUTHOR, the project default and harness:codex and fails with the old code."
+comments[2]{created_at,author,text}:
+  "2026-12-31T17:45:43.436Z",codex-agent,"Real CLI regression failed with the published dispatch behavior: project default agent-a wrote the adaptive controller as pm-rlm. The fixed dispatch passed explicit option over PM_AUTHOR, PM_AUTHOR over default, ordinary project default and harness:codex project default in a plain-directory tracker."
+  "2026-12-31T17:48:25.271Z",codex-agent,"The linked commands test passed, including compatibility with the extension author fallback when the project author is blank. The same attribution regression failed before changing dispatch."
+files[2]{path,scope}:
+  src/commands.ts,project
+  test/commands.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/commands.test.ts,project,codex-agent,"2026-12-31T17:46:46.595Z",local_mutation,docs/readme-walk
+close_reason: All writing commands resolve the author as pm does.
+body: ""

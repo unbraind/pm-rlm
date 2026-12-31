@@ -1,0 +1,11 @@
+id: pm-rlm-dsce
+title: Adaptive CLI exits zero after model transport failure
+description: The published walkthrough returned a partial adaptive receipt with child_failure and model refusals despite a zero exit code. Decide how to signal the failed execution while retaining the typed receipt and the intentional zero-budget planning behavior.
+type: Issue
+status: open
+priority: 2
+tags: []
+created_at: "2026-12-31T17:42:54.310Z"
+updated_at: "2026-12-31T17:42:54.310Z"
+author: codex-agent
+body: ""

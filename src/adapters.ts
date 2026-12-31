@@ -29,7 +29,7 @@ export class HttpModel implements RlmModel {
       const response = await fetch(`${config.endpoint.replace(/\/$/, '')}${compatible ? '/chat/completions' : '/api/generate'}`, { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(config.timeout_ms), redirect: 'error' });
       if (!response.ok) {
         await response.body?.cancel();
-        throw new RlmError('model', 'Model endpoint refused the request');
+        throw new RlmError('model', `Model endpoint returned HTTP ${response.status}; check the configured model and provider access`);
       }
       const limit = 8 * 1024 * 1024;
       const chunks: Uint8Array[] = [];
