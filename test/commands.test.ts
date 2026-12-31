@@ -3,7 +3,7 @@ import { httpFixture } from './http.ts';
 import assert from 'node:assert/strict';
 import { writeRlmSettings } from '../src/settings.ts';
 import { spawnSync } from 'node:child_process';
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { activateExtensionForTest, decodeToon } from '@unbrained/pm-cli/sdk/testing';
@@ -14,9 +14,35 @@ import { runRlm } from '../src/engine.ts';
 import { ScriptedModel, tracker, installExtension } from './helpers.ts';
 
 /** Invoke the actual host CLI rather than simulating its output renderer. */
-function cli(root: string, workspace: string, args: string[]) {
-  return spawnSync(process.execPath, [join(import.meta.dirname, '../node_modules/@unbrained/pm-cli/dist/cli.js'), 'rlm', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, PM_PATH: workspace, PM_AUTHOR: 'rlm-test' } });
+function cli(root: string, workspace: string, args: string[], author: string | null = 'rlm-test') {
+  return spawnSync(process.execPath, [join(import.meta.dirname, '../node_modules/@unbrained/pm-cli/dist/cli.js'), 'rlm', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, PM_PATH: workspace, PM_AUTHOR: author ?? undefined } });
 }
+
+/** Prove attribution through CLI dispatch and the persisted controller in a non-Git project. */
+test('real host writing commands use the option, environment, then project author', async t => {
+  const { root, workspace, client } = await tracker(t);
+  await installExtension(workspace);
+  await writeRlmSettings(workspace, { endpoint: 'http://127.0.0.1:9' }, 'rlm-test');
+  const settingsFile = join(workspace, 'settings.json');
+  const settings = JSON.parse(await readFile(settingsFile, 'utf8'));
+  const plan = ['adaptive', 'Summarize the task', '--structure', '[{"name":"summary","question":"What does it say?"}]', '--budget-tokens', '0', '--json'];
+  for (const [defaultAuthor, environment, option, expected] of [
+    ['agent-a', null, [], 'agent-a'],
+    ['agent-a', 'environment-agent', [], 'environment-agent'],
+    ['agent-a', 'environment-agent', ['--author', 'explicit-agent'], 'explicit-agent'],
+    ['harness:codex', null, [], 'harness:codex'],
+    ['', null, [], 'pm-rlm'],
+  ] as const) {
+    await writeFile(settingsFile, JSON.stringify({ ...settings, author_default: defaultAuthor }));
+    const result = cli(root, workspace, [...plan, ...option], environment);
+    assert.equal(result.status, 0, result.stderr);
+    const receipt = JSON.parse(result.stdout);
+    assert.equal(receipt.budget.charged, 0);
+    assert.equal(receipt.calls, 0);
+    const { items } = await client.listAllComplete();
+    assert.equal(items.find(item => item.id === receipt.run)?.author, expected);
+  }
+});
 /** Verify extension metadata and host-produced TOON/JSON command rendering. */
 test('real host tree and replay commands emit native TOON and JSON', async t => {
   const { workspace, root } = await tracker(t);

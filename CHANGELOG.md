@@ -4,7 +4,8 @@
 
 ### Dependencies
 
-- Bump minimatch from 11.0.12 to 11.0.31
+- Bump jscpd ([#174](https://github.com/unbraind/pm-rlm/pull/174))
+- Bump minimatch from 11.0.12 to 11.0.31 ([#173](https://github.com/unbraind/pm-rlm/pull/173))
 
 ## 2026.12.31 - 2026-12-31
 

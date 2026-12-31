@@ -1,0 +1,32 @@
+id: pm-rlm-piki
+title: Make the pm-rlm README runnable in a fresh project
+description: Walk the published guide and the packed candidate in a fresh project. Give readers an offline example and keep provider-dependent and checkout-only commands as reference.
+type: Task
+status: open
+priority: 2
+tags: []
+created_at: "2026-12-31T17:38:25.169Z"
+updated_at: "2026-12-31T17:48:31.851Z"
+author: codex-agent
+comments[5]{created_at,author,text}:
+  "2026-12-31T17:38:36.316Z",codex-agent,Published README walk reproduces eight shell failures. Checking the output of the remaining blocks for hidden refusals and auditing all writing commands for project author resolution.
+  "2026-12-31T17:38:56.340Z",codex-agent,Published walk reproduced eight failing commands. Output also showed adaptive model failures and skipped reuse and repair commands despite zero exit codes. The published guide attempted its default local model endpoint and got a non-success HTTP response. Stopped under the service isolation rule before changing the guide or package. Any future baseline needs an isolated loopback stub or network denial for model traffic.
+  "2026-12-31T17:45:47.293Z",codex-agent,The revised shell path makes one scoped demo task and runs adaptive planning with zero budget. The eight failing examples are now references with their prerequisites. Model HTTP refusals report the sanitized status and give a next step. Author precedence is tracked separately in pm-rlm-slrm. The adaptive partial receipt exit code is tracked in pm-rlm-dsce because a change needs a contract for preserving the receipt on a failing exit.
+  "2026-12-31T17:47:12.537Z",codex-agent,"Packed candidate completed all three shell blocks with zero failures. Project initialization and extension activation succeeded, pm create returned demo-review, and the scoped plan returned budget as its stop reason, zero charged tokens, zero calls, no children and two deferred parts."
+  "2026-12-31T17:48:26.585Z",codex-agent,"The linked focused tests, source no-unused check, type check, lint, docstring, duplication and changelog check passed. Reverting only the transport diagnostic made the adapter assertion fail against the old generic error. The archive install assertions now read the maintainer guide, where the guarded recipe moved."
+files[5]{path,scope}:
+  docs/release-caller-rollout.md,project
+  README.md,project
+  src/adapters.ts,project
+  test/adapters.test.ts,project
+  test/readme.test.ts,project
+tests[5]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/adapters.test.ts test/readme.test.ts test/release-workflow.test.ts,project,codex-agent,"2026-12-31T17:46:48.043Z",local_mutation,docs/readme-walk
+  "node --test --test-concurrency=2 --test-name-pattern=\"successful recursive calls cover|packed measurement report links|publishing documentation matches|eval report replaces|quick routing excludes\" test/evidence.test.ts test/review-r6.test.ts test/release-approval.test.ts test/round4.test.ts test/ci-routing.test.ts",project,codex-agent,"2026-12-31T17:46:50.063Z",local_mutation,docs/readme-walk
+  npm run check && npm run lint && npm run docstring && npm run duplication,project,codex-agent,"2026-12-31T17:46:51.488Z",local_mutation,docs/readme-walk
+  npx --no-install tsc --noEmit --noUnusedLocals --noUnusedParameters,project,codex-agent,"2026-12-31T17:46:53.067Z",local_mutation,docs/readme-walk
+  "npm run changelog:check",project,codex-agent,"2026-12-31T17:46:54.575Z",local_mutation,docs/readme-walk
+docs[2]{path,scope}:
+  docs/release-caller-rollout.md,project
+  README.md,project
+body: ""

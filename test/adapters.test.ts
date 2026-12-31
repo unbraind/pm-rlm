@@ -56,7 +56,7 @@ test('HTTP adapters use real endpoints, transient env credentials and provider u
   for (const bad of [{}, { choices: [] }, { choices: [null] }, { choices: [{ message: { content: '' } }] }, { choices: [{ message: { content: 'x'.repeat(1100) } }] }, { choices: [{ message: { content: 'x' } }], usage: { prompt_tokens: -1 } }]) {
     payload = bad; await assert.rejects(compatible.complete(request), error => error instanceof Error && /Model response has no choices|Expected a JSON object|Expected nonempty text|Model output exceeds transport allowance|Expected a bounded integer/.test(error.message));
   }
-  status = 500; await assert.rejects(local.complete(request), { code: 'model', message: 'Model endpoint refused the request' });
+  status = 500; await assert.rejects(local.complete(request), { code: 'model', message: 'Model endpoint returned HTTP 500; check the configured model and provider access' });
   server.close(); server.closeAllConnections();
   await assert.rejects(local.complete(request), { code: 'model' });
 });

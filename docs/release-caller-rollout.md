@@ -52,3 +52,31 @@ The registry's provenance statement identifies
 `pm-rlm@2026.11.26`. For a later release, verify its own preflight and publish
 steps before reporting delivery. The November 14 job leaves the cause of its
 refusal undetermined. [November 26 registry attestation](https://registry.npmjs.org/-/npm/v1/attestations/pm-rlm@2026.11.26)
+
+## Verify a local archive
+
+`npm run test:install` exercises packed npm and Bun consumers. Each creates an
+SDK run and queries its closed call with `pm rlm tree --json`. Use `npx pm` or
+`bunx --bun pm` to invoke the installed host. pm-rlm has no standalone executable.
+
+From a source checkout, use this recipe to verify the packed archive in a fresh
+consumer directory.
+
+```sh
+(
+  npm ci || exit 1
+  tarball=$(npm pack --silent) && test -n "$tarball" && test -f "$tarball" || exit 1
+  packed_version=$(node -p 'require("./package.json").version') || exit 1
+  archive="$(pwd)/$tarball"
+  consumer=$(mktemp -d -t pm-rlm.XXXXXX) && test -n "$consumer" && cd "$consumer" || exit 1
+  npm install "$archive" @unbrained/pm-cli || exit 1
+  npx --no-install pm init rlm --defaults --agent-guidance skip || exit 1
+  npx --no-install pm package install ./node_modules/pm-rlm || exit 1
+  npx --no-install pm rlm --help || exit 1
+  installed_version=$(node -p 'require("./node_modules/pm-rlm/package.json").version') || exit 1
+  test "$installed_version" = "$packed_version" || {
+    printf 'Expected version %s, installed %s.\n' "$packed_version" "$installed_version" >&2
+    exit 1
+  }
+)
+```

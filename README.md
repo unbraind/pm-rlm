@@ -1,10 +1,46 @@
 # pm-rlm
 
-pm is context management for agents. Recursive Language Models keep a large context in an environment, inspect it through tools, delegate subgoals, and compose the results. `pm-rlm` makes a pm workspace that environment and its durable execution ledger. Each recursive call is a visible Task with its parent, model, digest, usage, claim and result evidence.
+pm-rlm lets agents run recursive language models over a pm workspace. It records each call as a Task with its parent, model, usage and result.
 
-Model weights are separate from the package. The deterministic model exists only in the test suite.
+## Install
 
-The host requires Node 22.18 or newer. npm/npx and Bun/bunx packed consumers are verified by `npm run test:install`: each creates a real SDK run and queries its closed call through the installed `pm rlm tree --json` command. `pm package install` performs extension discovery; npm or Bun dependency installation alone is not the activation step.
+With [pm](https://github.com/unbraind/pm-cli#readme) installed, open a new
+terminal (Bash or Zsh, or Git Bash or WSL on Windows) in a folder outside any pm
+project and any Git repository, and use that terminal for every shell block.
+
+```bash
+unset PM_PATH PM_AUTHOR PM_RLM_MODEL PM_RLM_BASE_URL PM_RLM_LIVE_MODEL PM_RLM_LIVE_BASE_URL OPENAI_API_KEY OPENAI_BASE_URL PM_RLM_EVAL_UNUSED_KEY PM_RLM_LIVE_UNUSED_KEY
+mkdir pm-rlm-demo && cd pm-rlm-demo &&
+  pm init demo --author agent-a --defaults --agent-guidance skip &&
+  pm package install npm:pm-rlm --project
+```
+
+To repeat the guide, delete `pm-rlm-demo`, open a new terminal and start again.
+
+## Plan without a model
+
+Create a demo task and use the printed `id` (`demo-review`) in the next scope.
+
+```bash
+pm create 'Review the backup schedule' --type Task --id demo-review
+```
+
+Compare question groupings and save the plan without inference.
+
+```bash
+pm rlm adaptive 'What is this task about?' --scope '{"ids":["demo-review"]}' \
+  --structure '[{"name":"purpose","question":"What should we review?"},{"name":"timing","question":"Is a schedule given?"}]' \
+  --budget-tokens 0 --json
+```
+
+Expect three strategies (`whole`, `pairs`, `components`), `stop_reason: "budget"`,
+zero calls and two deferred parts.
+
+## Run with a model
+
+Inference needs a [configured](#environment-and-execution) Ollama or
+OpenAI-compatible model server and any required credential. The deterministic
+model is test-only. Replace `run-id` with the returned `run` value.
 
 | Command | Example | Result |
 | --- | --- | --- |
@@ -14,49 +50,10 @@ The host requires Node 22.18 or newer. npm/npx and Bun/bunx packed consumers are
 | `resume` | `pm rlm resume run-id` | Recovered answer; completed digests and recorded model responses are reused |
 | `replay` | `pm rlm replay run-id --json` | Re-executed recorded actions and verified byte-identical answer, without inference or writes |
 
-## Install and release approval
+## SDK installation and release approval
 
-In an initialized pm project, choose npm or Bun to install and activate the extension from the registry.
-
-```sh
-npm install pm-rlm @unbrained/pm-cli
-npx --no-install pm package install ./node_modules/pm-rlm
-```
-
-```sh
-bun add pm-rlm @unbrained/pm-cli
-bunx --bun --no-install pm package install ./node_modules/pm-rlm
-```
-
-If the pm host is already installed, it can install and activate the extension directly.
-
-```sh
-pm package install npm:pm-rlm
-pm rlm --help
-```
-
-### Local archive
-
-To evaluate a source commit, start in the checkout and install the packed archive in a fresh consumer directory.
-
-```sh
-(
-  npm ci || exit 1
-  tarball=$(npm pack --silent) && test -n "$tarball" && test -f "$tarball" || exit 1
-  packed_version=$(node -p 'require("./package.json").version') || exit 1
-  archive="$(pwd)/$tarball"
-  consumer=$(mktemp -d -t pm-rlm.XXXXXX) && test -n "$consumer" && cd "$consumer" || exit 1
-  npm install "$archive" @unbrained/pm-cli || exit 1
-  npx --no-install pm init rlm --defaults --agent-guidance skip || exit 1
-  npx --no-install pm package install ./node_modules/pm-rlm || exit 1
-  npx --no-install pm rlm --help || exit 1
-  installed_version=$(node -p 'require("./node_modules/pm-rlm/package.json").version') || exit 1
-  test "$installed_version" = "$packed_version" || {
-    printf 'Expected version %s, installed %s.\n' "$packed_version" "$installed_version" >&2
-    exit 1
-  }
-)
-```
+With Node 22.18 or newer, add the SDK via npm or Bun and activate it with
+`pm package install ./node_modules/pm-rlm --project`. See [local archive checks](https://github.com/unbraind/pm-rlm/blob/main/docs/release-caller-rollout.md#verify-a-local-archive).
 
 For the npm package `pm-rlm`, configure the GitHub Actions trusted publisher with
 organization `unbraind`, repository `pm-rlm`, workflow filename `release.yml`.
@@ -66,10 +63,6 @@ Trusted publishers created after September 3, 2026 default to
 releases on `main`. The release job uses OIDC and publishes with provenance.
 See [npm's trusted publishing settings](https://docs.npmjs.com/trusted-publishers/)
 and the [exchange 404 diagnosis and verified release jobs](https://github.com/unbraind/pm-rlm/blob/main/docs/release-caller-rollout.md#diagnose-an-exchange-404).
-
-The package exports its SDK through `main` and `types` and registers commands
-with pm. It has no standalone `bin`: use `npx pm` or `bunx --bun pm` through
-the installed host. npm/Bun dependency installation alone does not activate it.
 
 ## Ledger storage
 
@@ -181,7 +174,7 @@ A model step reserves prompt bytes plus `16 × output_tokens` before inference. 
 
 `npm run test:live` is the once-only constrained cloud comparison on the original 24 tasks. Its exclusive marker refuses another invocation after inference starts. It verifies public repository visibility and a published revision, archives only tracked regular files from that revision, then copies the tracker with `cp -a` into a scratch project. Dirty and untracked local records are excluded; symlinks refuse evaluation. Extracted archive paths and bytes must match the verified Git blobs, so export-ignore or export-subst changes refuse evaluation. The copied workspace cannot select the transport: the harness explicitly uses Ollama at a validated loopback URL with no authorization header. Git replacement objects are disabled, including during tree, archive and blob verification. It never reads hosted data.
 
-```sh
+```text
 PM_RLM_LIVE_MODEL=glm-5.3:cloud PM_RLM_LIVE_BASE_URL=http://127.0.0.1:11434 npm run test:live
 ```
 
@@ -217,9 +210,9 @@ Provider-reported counters when present; conservative UTF-8 byte estimates other
 Historical superseded v1 small-model measurement: RLM 7/24, stuffing 2/24, child reach 0/24, constant zero 12/24. Its [original artifact](https://github.com/unbraind/pm-rlm/blob/aa3787b2c1a2d66ed784a4b0d824eb7341581bc0/eval-results.json) remains available. Those scores do not measure this design.
 <!-- eval-table:end -->
 
-Validation commands:
+Source checkout checks (the live trial needs a model server).
 
-```sh
+```text
 npm test
 npm run coverage
 node test/revert.ts
@@ -280,7 +273,9 @@ A call that terminates in a typed refusal before producing an answer returns no
 components. A completion-hook refusal preserves an answer already recorded in
 the ledger.
 
-```sh
+With a model configured, use your source item id and the returned run id.
+
+```text
 pm rlm run 'Give the title and explain its cause' \
   --components '["title","cause"]' --scope '{"ids":["item-id"]}' --json
 pm rlm evidence run-id --json
@@ -330,7 +325,9 @@ part is `{name, question}`. Native reservations, one frozen certified source
 snapshot, witnessed component answers and total call limits bound execution.
 There is no automatic training or promotion.
 
-```sh
+A positive budget needs a configured model server.
+
+```text
 pm rlm adaptive 'Explain the issues' \
   --structure '[{"name":"summary","question":"What do they describe?"},{"name":"cause","question":"Which causes are established?"}]' \
   --budget-tokens 50000 --max-calls 6 --json
@@ -352,9 +349,11 @@ both answers, witness citations and native costs, labeling each component
 truth. Fixed arm allowances and reserved future group floors keep execution
 within the caller's reservation; comparison adds no inference.
 
-```sh
+Configure a model and save the linked plan as `reconciliation-plan.json`.
+
+```text
 pm rlm reconcile 'Explain the documented incident' \
-  --plan "$(cat examples/reconciliation-plan.json)" --budget-tokens 200000 --json
+  --plan "$(cat reconciliation-plan.json)" --budget-tokens 200000 --json
 ```
 
 Native TOON is the default. The typed SDK, partial receipts, remedies and
@@ -382,7 +381,9 @@ runs use snapshot-only reads; live history access is refused. Each opted-in
 model request rechecks its transport name against the settings read inside the
 run lease, so a peer cannot relabel inference with changed model settings.
 
-```sh
+Run with a configured model, then select a verified call from `pm rlm tree`.
+
+```text
 pm rlm run 'Count the scoped issues' --scope '{"type":"Issue"}' \
   --identity '{"tool_policy":"snapshot-v1","model_policy":"pinned-model-v1","consent":"public-review:1"}' --json
 pm rlm reuse 'Count the scoped issues' --from original-run --call original-call \
@@ -475,7 +476,9 @@ changed sources and their downstream dependents trigger new work. Nine valid
 components and one gap schedule just the gap. Zero budget returns the supported
 answer with every named gap and a remedy.
 
-```sh
+Use existing run and item ids. New inference needs a configured model server.
+
+```text
 pm rlm repair original-run-id --parts '[{"name":"summary","question":"What is documented?","depends_on":[],"sources":["source-item-id"]}]' --budget-tokens 50000 --json
 pm rlm repair-resume repair-run-id --json
 ```
@@ -518,11 +521,11 @@ const report = await verifyRlmAnswer({
 console.log(report.status, report.checks, report.answer.verification);
 ```
 
-For CLI use, save the full `environment` result as JSON, then run:
+Save the full SDK result as `environment.json` and your contract as `answer.json`.
 
-```sh
-pm rlm verify-answer examples/executable-answer-invariants.json --environment environment.json --json
-pm rlm verify-answer examples/executable-answer-invariants.json --environment environment.json
+```text
+pm rlm verify-answer answer.json --environment environment.json --json
+pm rlm verify-answer answer.json --environment environment.json
 ```
 
 Both formats use the host renderer. Exit zero means a report was produced; require
