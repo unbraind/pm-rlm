@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Fixed
+
+- Resolve CLI model ledger authors from project defaults ([pm-rlm-slrm](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-slrm.toon))
+
+### Other
+
+- Make the pm-rlm README runnable in a fresh project ([pm-rlm-piki](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/tasks/pm-rlm-piki.toon))
+
 ### Dependencies
 
 - Bump jscpd ([#174](https://github.com/unbraind/pm-rlm/pull/174))
