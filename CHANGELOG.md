@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2026.12.31 - 2026-12-31
 
 ### Dependencies
 
-- Bump the pm-toolchain group across 1 directory with 3 updates
+- Bump the pm-toolchain group across 1 directory with 3 updates ([#170](https://github.com/unbraind/pm-rlm/pull/170))
 - Bump ajv ([#171](https://github.com/unbraind/pm-rlm/pull/171))
 
 ## 2026.12.30 - 2026-12-30
