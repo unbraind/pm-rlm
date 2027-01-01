@@ -2,12 +2,17 @@ id: pm-rlm-dsce
 title: Adaptive CLI exits zero after model transport failure
 description: The published walkthrough returned a partial adaptive receipt with child_failure and model refusals despite a zero exit code. Decide how to signal the failed execution while retaining the typed receipt and the intentional zero-budget planning behavior.
 type: Issue
-status: in_progress
+status: closed
 priority: 2
 tags: []
 created_at: "2026-12-31T17:42:54.310Z"
-updated_at: "2027-01-01T01:50:14.244Z"
+updated_at: "2027-01-01T01:58:16.461Z"
+closed_at: "2027-01-01T01:58:16.349Z"
+completed_at: "2027-01-01T01:58:16.349Z"
 author: codex-agent
+resolution: "The receipt has model_outcome, and failed sets the exit code of the host."
+expected_result: A failed model run does not look like a success.
+actual_result: Exit code 2 with the receipt; the zero budget plan exits 0.
 comments[5]{created_at,author,text}:
   "2027-01-01T01:19:16.582Z",codex-agent,"Tracing registered commands, SDK output handling, and receipt completeness. Regression and packed acceptance will use a local HTTP provider stand-in."
   "2027-01-01T01:21:01.573Z",codex-agent,The pinned pm host documents returned exit_code in EXTENSIONS.md and SDK.md; pm-changelog uses it for structured refusals. Use exit 2 with the native renderer. Classify zero-budget planning and whether a model failure left a group incomplete. Reconcile has the same structured result path. This package has no dry-run flag.
@@ -29,4 +34,5 @@ docs[3]{path,scope}:
   docs/ADAPTIVE-DECOMPOSITION.md,project
   docs/RECONCILIATION.md,project
   README.md,project
+close_reason: Adaptive and reconcile end with exit code 2 and the full receipt on stdout when a model failure leaves a group incomplete. A plan without an admitted group stays a success. Checked with the packed build and an unreachable model.
 body: ""

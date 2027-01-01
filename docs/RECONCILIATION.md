@@ -68,8 +68,9 @@ Both arms must reserve all first steps before execution starts.
 Operational group failures return a `partial` receipt with a typed refusal and
 preserved cost. A model failure that leaves a group without all its supported
 answers sets `model_outcome: failed` and exits 2 with the receipt on stdout.
-Unusable response content on HTTP success counts as a model failure. A recovered
-call yields `model_outcome: recovered` only when both arms have supported
+A refusal of the provider and missing or blank content in an HTTP 200 response
+count as model failures. Text that is not a valid action is refused as `invalid`
+and follows the retry and budget rules. A recovered call yields `model_outcome: recovered` only when both arms have supported
 answers for every component.
 Callers must inspect `status` and `comparisons` for unresolved evidence on exit 0.
 Do not treat unavailable answers as agreement. An interrupted controller is not
