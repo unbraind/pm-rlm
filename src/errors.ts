@@ -4,11 +4,17 @@ import type { RlmAnswerComponent, RlmCall } from './types.ts';
 export type RlmErrorCode = 'budget' | 'depth' | 'calls' | 'scope' | 'invalid' | 'incomplete' | 'model' | 'busy' | 'replay' | 'evidence';
 /** Model-specific outcome for a bounded controller receipt. */
 export type RlmModelOutcome = 'plan_only' | 'recovered' | 'failed';
-/** Retain model failure evidence from a group, including nested refusals. An incomplete group takes precedence over recovery. */
-export function recordModelOutcome(receipt: { model_outcome?: RlmModelOutcome }, calls: RlmCall[], answers: RlmAnswerComponent[] | undefined, refusal: RlmErrorCode | undefined): void {
-  if (receipt.model_outcome === 'failed') return;
-  if (refusal !== 'model' && !calls.some(call => call.failure?.code === 'model')) return;
-  receipt.model_outcome = answers?.every(part => part.status === 'supported') ? 'recovered' : 'failed';
+/** Facts about a controller group, including model refusals in nested calls. */
+export interface RlmGroupExecution { model_failed: boolean; supported: boolean }
+/** Read model failure and answer completeness from the group's native results. */
+export function groupExecution(calls: RlmCall[], answers: RlmAnswerComponent[] | undefined, refusal: RlmErrorCode | undefined): RlmGroupExecution {
+  return { model_failed: refusal === 'model' || calls.some(call => call.failure?.code === 'model'), supported: answers?.every(part => part.status === 'supported') === true };
+}
+/** Classify the whole receipt from all group results after execution finishes. */
+export function executionModelOutcome(groups: RlmGroupExecution[], complete: boolean): 'failed' | 'recovered' | undefined {
+  const failed = groups.filter(group => group.model_failed);
+  if (failed.some(group => !group.supported)) return 'failed';
+  if (complete && failed.length > 0) return 'recovered';
 }
 /** Expected failure without raw transport errors, local paths or credentials. */
 export class RlmError extends Error {

@@ -63,10 +63,14 @@ entailment. This workflow does not pick a winner, learn a policy, measure labele
 accuracy or replace pm-jev's typed local decisions.
 
 `RlmReconcileError` preserves a stable `code` and corrective `remedy`. CLI input
-and integrity refusals exit 2; admission budget/call/depth refusals exit 3.
+and integrity refusals exit 2, and admission budget/call/depth refusals exit 3.
+Both arms must reserve all first steps before execution starts.
 Operational group failures return a `partial` receipt with a typed refusal and
 preserved cost. A model failure that leaves a group without all its supported
 answers sets `model_outcome: failed` and exits 2 with the receipt on stdout.
+Unusable response content on HTTP success counts as a model failure. A recovered
+call yields `model_outcome: recovered` only when both arms have supported
+answers for every component.
 Callers must inspect `status` and `comparisons` for unresolved evidence on exit 0.
 Do not treat unavailable answers as agreement. An interrupted controller is not
 automatically resumed; retained native runs remain inspectable, and completion

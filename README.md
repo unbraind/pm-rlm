@@ -338,8 +338,9 @@ stop reasons and remedies, without inference. Failed children retain terminal
 ledger evidence. TOON/JSON output contains compact statuses and child run ids;
 full answers stay in the child ledgers. This command also works without Git.
 Adaptive and reconcile exit `2` with the full typed receipt on stdout when a
-model failure leaves a group incomplete, and adaptive exits `0` for a
-zero-budget plan (`plan_only`) or a complete recovery (`recovered`).
+model failure leaves a group incomplete (including unusable content on HTTP
+success), and a complete recovery (`recovered`) or adaptive plan with no
+admitted groups (`plan_only`) exits `0`.
 See the [SDK example, strategy rules and recovery boundaries](docs/ADAPTIVE-DECOMPOSITION.md)
 and [public-tracker measurements](docs/adaptive-validation.json).
 

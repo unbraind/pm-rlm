@@ -1,7 +1,7 @@
 import { getHistoryPath } from '@unbrained/pm-cli/sdk';
 import { httpFixture, requestBody } from './http.ts';
 import assert from 'node:assert/strict';
-import { writeRlmSettings } from '../src/settings.ts';
+import { readRlmSettings, writeRlmSettings } from '../src/settings.ts';
 import { execFile, spawnSync } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -10,9 +10,10 @@ import { activateExtensionForTest, decodeToon, runRegisteredCommandForTest } fro
 import extension from '../index.ts';
 import { runCommand } from '../src/commands.ts';
 import type { CommandHandlerContext } from '@unbrained/pm-cli/sdk/authoring';
-import { runRlm } from '../src/engine.ts';
+import { initialRlmCharge, runRlm } from '../src/engine.ts';
 import { ScriptedModel, tracker, installExtension } from './helpers.ts';
 import type { RlmAdaptiveResult } from '../src/adaptive.ts';
+import type { RlmReconcileResult } from '../src/reconcile.ts';
 
 const cliEntry = join(import.meta.dirname, '../node_modules/@unbrained/pm-cli/dist/cli.js');
 
@@ -112,6 +113,88 @@ test('adaptive nested model failures distinguish incomplete answers from recover
     assert.equal(receipt.model_outcome, supported ? 'recovered' : 'failed');
     assert.equal(receipt.children[0].calls, 2);
     assert.equal(receipt.components[0].status, supported ? 'supported' : 'unknown');
+  }
+});
+
+test('review: an adaptive plan with positive budget and zero admitted groups is plan-only', async t => {
+  const { workspace } = await tracker(t);
+  let requests = 0;
+  const { endpoint } = await httpFixture(t, (_request, response) => { requests++; response.writeHead(503).end(); });
+  await writeRlmSettings(workspace, { endpoint }, 'rlm-test');
+  const activation = await activateExtensionForTest(extension, { capabilities: ['commands', 'schema'] });
+  const structure = [{ name: 'summary', question: 'What does it say?' }];
+  const result = await runRegisteredCommandForTest(activation.commands, { command: 'rlm adaptive', args: ['Summarize'], options: { structure: JSON.stringify(structure), budgetTokens: '1' }, pmRoot: workspace });
+  const receipt = result.result as RlmAdaptiveResult;
+  assert.equal(result.exitCode, undefined);
+  assert.equal(receipt.stop_reason, 'budget');
+  assert.equal(receipt.calls, 0);
+  assert.equal(requests, 0);
+  assert.equal(receipt.model_outcome, 'plan_only');
+  const plan = JSON.stringify({ structure, arms: [{ groups: [['summary']], budget_tokens: 1 }, { groups: [['summary']], budget_tokens: 1 }] });
+  await assert.rejects(runRegisteredCommandForTest(activation.commands, { command: 'rlm reconcile', args: ['Summarize'], options: { plan, budgetTokens: '2' }, pmRoot: workspace }), { exitCode: 3 });
+  assert.equal(requests, 0);
+});
+
+test('review: unusable HTTP success content fails adaptive on both adapters with a typed receipt', async t => {
+  const { workspace } = await tracker(t);
+  const key = 'RLM_EMPTY_CONTENT_TEST_KEY';
+  process.env[key] = 'synthetic-empty-content-fixture-key';
+  t.after(() => { delete process.env[key]; });
+  const { endpoint } = await httpFixture(t, (request, response) => {
+    response.end(request.url === '/api/generate' ? '{"response":"   "}' : '{"choices":[{"message":{}}]}');
+  });
+  const activation = await activateExtensionForTest(extension, { capabilities: ['commands', 'schema'] });
+  const options = { structure: '[{"name":"summary","question":"What does it say?"}]', budgetTokens: '25000' };
+  for (const adapter of ['openai', 'ollama'] as const) {
+    await writeRlmSettings(workspace, { endpoint, adapter, key_env: key }, 'rlm-test');
+    const result = await runRegisteredCommandForTest(activation.commands, { command: 'rlm adaptive', args: ['Summarize'], options, pmRoot: workspace });
+    const receipt = result.result as RlmAdaptiveResult;
+    assert.equal(result.exitCode, 2, adapter);
+    assert.equal(receipt.model_outcome, 'failed');
+    assert.equal(receipt.status, 'partial');
+    assert.equal(receipt.children[0].refusal, 'model');
+    assert.equal(receipt.components[0].refusal, 'model');
+  }
+  await assert.rejects(runRegisteredCommandForTest(activation.commands, { command: 'rlm adaptive', args: ['Summarize'], options: { ...options, scope: '{' }, pmRoot: workspace }), /rlm invalid:/);
+});
+
+test('review: a recovered group does not label a partial controller receipt as recovered', async t => {
+  const { workspace, client } = await tracker(t);
+  const { id } = (await client.create({ title: 'Source title' })).item;
+  const { endpoint } = await httpFixture(t, async (request, response) => {
+    const body = await requestBody(request);
+    const { question, depth, transcript } = JSON.parse(String(body.prompt).split('\n').at(-1)!) as { question: string; depth: number; transcript: { observation: { data?: { digest: string } } }[] };
+    if (depth > 0) { response.writeHead(503).end(); return; }
+    const { parts } = JSON.parse(question) as { parts: { name: string }[] };
+    const component = parts[0].name;
+    let action: unknown;
+    if (component === 'details') action = { action: 'answer', components: [{ component, status: 'unknown', answer: '', reason: 'Unavailable', witnesses: [] }] };
+    else if (transcript.length === 0) action = { action: 'spawn', subgoal: 'Nested', slice: { fragments: [], estimated_tokens: 2 } };
+    else if (transcript.length === 1) action = { action: 'witness', id, start: 0, end: 15 };
+    else action = { action: 'answer', components: [{ component, status: 'supported', answer: 'Source title', reason: '', witnesses: [{ step: 1, digest: transcript[1].observation.data!.digest }] }] };
+    response.end(JSON.stringify({ response: JSON.stringify(action), prompt_eval_count: 10, eval_count: 10 }));
+  });
+  await writeRlmSettings(workspace, { endpoint, output_tokens: 16 }, 'rlm-test');
+  const settings = await readRlmSettings(workspace);
+  const activation = await activateExtensionForTest(extension, { capabilities: ['commands', 'schema'] });
+  const question = 'Summarize the task';
+  const summary = { name: 'summary', question: 'What does it say?' };
+  const parts = [summary, { name: 'd'.repeat(256), question: 'x'.repeat(4096) }];
+  const budget = initialRlmCharge(JSON.stringify({ question, parts }), parts.map(part => part.name), settings) - 1;
+  const scope = JSON.stringify({ ids: [id] });
+  const adaptive = await runRegisteredCommandForTest(activation.commands, { command: 'rlm adaptive', args: [question], options: { scope, structure: JSON.stringify(parts), budgetTokens: String(budget) }, pmRoot: workspace });
+  const plan = JSON.stringify({ structure: [summary, { name: 'details', question: 'Which details?' }], arms: Array.from({ length: 2 }, () => ({ groups: [['summary'], ['details']], budget_tokens: 25000 })) });
+  const paired = await runRegisteredCommandForTest(activation.commands, { command: 'rlm reconcile', args: [question], options: { scope, plan, budgetTokens: '50000' }, pmRoot: workspace });
+  const adaptiveReceipt = adaptive.result as RlmAdaptiveResult;
+  const pairedReceipt = paired.result as RlmReconcileResult;
+  assert.equal(adaptiveReceipt.stop_reason, 'budget');
+  assert.equal(adaptiveReceipt.children[0].calls, 2);
+  assert.deepEqual(adaptiveReceipt.components.map(part => part.status), ['supported', 'deferred']);
+  assert.deepEqual(pairedReceipt.comparisons.map(part => part.relation), ['equal_text', 'unresolved']);
+  for (const [result, receipt] of [[adaptive, adaptiveReceipt], [paired, pairedReceipt]] as const) {
+    assert.equal(result.exitCode, undefined);
+    assert.equal(receipt.status, 'partial');
+    assert.equal(receipt.model_outcome, undefined);
   }
 });
 /** Verify extension metadata and host-produced TOON/JSON command rendering. */

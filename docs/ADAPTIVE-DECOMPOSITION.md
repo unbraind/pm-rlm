@@ -74,9 +74,13 @@ Only all-supported results are `complete`. Unattempted and failed components
 carry typed refusal codes and remedies. Stop reasons identify declared leaves,
 budget, call slots, context, or child failure. The CLI writes the full typed
 receipt to stdout and exits 2 when a model failure leaves a group without all
-its supported answers (`model_outcome: failed`). A zero-budget plan
-(`model_outcome: plan_only`) and a completed answer after a recovered call
-(`model_outcome: recovered`) exit 0. Other bounded partial results also exit 0.
+its supported answers (`model_outcome: failed`). An HTTP success with unusable
+response content counts as a model failure across both adapters. Plans that
+admit zero groups, including zero-budget plans, exit 0 with
+`model_outcome: plan_only`. A receipt can claim `model_outcome: recovered`
+on exit 0 once all declared components are supported. Other bounded partial
+results exit 0, including when a group recovered and the plan deferred other
+components.
 Invalid input or infrastructure refusals exit nonzero and print a remedy.
 
 Each child uses the existing witnessed component answer contract; the compact

@@ -3,8 +3,8 @@ import { HttpModel } from './adapters.ts';
 import { initialRlmCharge, prepareRlmRun } from './engine.ts';
 import type { RlmRunOptions } from './engine.ts';
 import { readCorpus, parseFilter, matches } from './environment.ts';
-import { assertLedgerPrivacy, estimateTokens, integer, record, recordModelOutcome, RlmError } from './errors.ts';
-import type { RlmModelOutcome } from './errors.ts';
+import { assertLedgerPrivacy, estimateTokens, executionModelOutcome, groupExecution, integer, record, RlmError } from './errors.ts';
+import type { RlmGroupExecution, RlmModelOutcome } from './errors.ts';
 import { parseComponents } from './evidence.ts';
 import { readRlmSettings } from './settings.ts';
 import type { RlmAnswerComponent, RlmSettings } from './types.ts';
@@ -121,7 +121,7 @@ async function executeAdaptive(question: string, options: RlmAdaptiveOptions): P
   const parent = (await client.create({ title: 'RLM adaptive plan', type: 'Task', tags: 'rlm:question', description: JSON.stringify({ question, parts, comparisons, selected: selected.strategy, budget }), allowDuplicate: true })).item.id;
   await client.claim(parent);
   const result: RlmAdaptiveResult = { run: parent, status: 'partial', selected: selected.strategy, stop_reason: selected.reason === 'fits' ? 'declared_leaves' : selected.reason, comparisons, budget: { declared: options.remaining_tokens, limit: budget, charged: 0, remaining: budget }, calls: 0, children: [], components: parts.map(part => ({ component: part.name, status: 'deferred', refusal: 'budget', remedy: remedy('budget') })) };
-  if (options.remaining_tokens === 0) result.model_outcome = 'plan_only';
+  const execution: RlmGroupExecution[] = [];
   const model = options.model ?? new HttpModel(settings);
   try {
     await client.comments(parent, { add: `RLM adaptive checkpoint:\n${JSON.stringify(result)}` });
@@ -143,7 +143,7 @@ async function executeAdaptive(question: string, options: RlmAdaptiveOptions): P
         result.stop_reason = 'child_failure';
       }
       const state = await child.ledger.load(child.run);
-      recordModelOutcome(result, state.calls, answers, refusal);
+      execution.push(groupExecution(state.calls, answers, refusal));
       result.calls += state.calls.length;
       result.budget.charged += state.reserved_tokens;
       result.budget.remaining = budget - result.budget.charged;
@@ -161,6 +161,8 @@ async function executeAdaptive(question: string, options: RlmAdaptiveOptions): P
       entry.remedy = result.stop_reason === 'context' ? 'Increase context_tokens or shorten the declared questions' : remedy(entry.refusal);
     }
     result.status = result.components.every(entry => entry.status === 'supported') ? 'complete' : 'partial';
+    const outcome = selected.admitted_groups === 0 ? 'plan_only' : executionModelOutcome(execution, result.status === 'complete');
+    if (outcome !== undefined) result.model_outcome = outcome;
     await client.comments(parent, { add: `RLM adaptive result:\n${JSON.stringify(result)}` });
     await client.close(parent, 'Adaptive execution stopped; typed result recorded', { validateClose: 'off' });
     return result;

@@ -6,8 +6,8 @@ import { blobDigest } from './blobs.ts';
 import { initialRlmCharge, prepareRlmRun, replayRlm } from './engine.ts';
 import type { RlmRunOptions } from './engine.ts';
 import { matches, parseFilter, readCorpus } from './environment.ts';
-import { assertLedgerPrivacy, estimateTokens, integer, record, recordModelOutcome, RlmError } from './errors.ts';
-import type { RlmModelOutcome } from './errors.ts';
+import { assertLedgerPrivacy, estimateTokens, executionModelOutcome, groupExecution, integer, record, RlmError } from './errors.ts';
+import type { RlmGroupExecution } from './errors.ts';
 import { readRlmSettings } from './settings.ts';
 import type { RlmAnswerComponent } from './types.ts';
 
@@ -43,7 +43,7 @@ export interface RlmReconcileResult {
   run: string;
   boundary: { digest: string; items: number };
   status: 'complete' | 'partial';
-  model_outcome?: RlmModelOutcome;
+  model_outcome?: ReturnType<typeof executionModelOutcome>;
   interpretation: 'exact_answer_comparison_not_truth';
   token_usage: 'reported_or_estimated';
   budget: { reserved: number; allocated: number; charged: number; remaining: number };
@@ -94,6 +94,7 @@ async function executeReconciliation(question: string, options: RlmReconcileOpti
   const run = (await client.create({ type: 'Task', title: 'RLM paired reconciliation', tags: 'rlm:question', description: JSON.stringify({ question, parts, arms, boundary }), allowDuplicate: true })).item.id;
   await client.claim(run);
   const receipt: RlmReconcileResult = { run, boundary, status: 'partial', interpretation: 'exact_answer_comparison_not_truth', token_usage: 'reported_or_estimated', budget: { reserved: options.reserved_tokens, allocated, charged: 0, remaining: options.reserved_tokens }, arms: arms.map(arm => ({ budget_tokens: arm.budget_tokens, charged: 0, groups: [] })), comparisons: [] };
+  const execution: RlmGroupExecution[] = [];
   const model = options.model ?? new HttpModel(settings);
   let calls = 0;
   try {
@@ -112,7 +113,7 @@ async function executeReconciliation(question: string, options: RlmReconcileOpti
         }
         const cleanup = refusal === undefined ? undefined : await child.ledger.failUnfinished(child.run, { code: refusal.code, reason: 'Paired execution stopped' });
         const state = cleanup?.state ?? await child.ledger.load(child.run);
-        recordModelOutcome(receipt, state.calls, refusal === undefined ? components : undefined, refusal?.code);
+        execution.push(groupExecution(state.calls, refusal === undefined ? components : undefined, refusal?.code));
         const responses = state.calls.flatMap(call => call.steps.flatMap(step => step.response === undefined ? [] : [step.response]));
         const group: RlmReconcileGroup = { run: child.run, charged: state.reserved_tokens, calls: state.calls.length, tokens_in: responses.reduce((sum, response) => sum + response.tokens_in, 0), tokens_out: responses.reduce((sum, response) => sum + response.tokens_out, 0), components: refusal === undefined ? components : [], ...(refusal === undefined ? {} : { refusal, cleanup_skipped: cleanup!.skipped }) };
         target.groups.push(group);
@@ -129,6 +130,8 @@ async function executeReconciliation(question: string, options: RlmReconcileOpti
       return { component: part.name, relation };
     });
     Object.assign(receipt, { comparisons, status: comparisons.every(entry => entry.relation !== 'unresolved') ? 'complete' : 'partial' });
+    const outcome = executionModelOutcome(execution, receipt.status === 'complete');
+    if (outcome !== undefined) receipt.model_outcome = outcome;
     await client.comments(run, { add: `RLM reconciliation result:\n${JSON.stringify(receipt)}` });
     await client.close(run, 'Paired comparison stopped; evidence receipt recorded', { validateClose: 'off' });
     return receipt;
