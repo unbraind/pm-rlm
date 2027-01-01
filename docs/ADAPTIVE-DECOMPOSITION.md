@@ -72,9 +72,17 @@ controller id is an ordinary SDK Task, with plan and result comments. Every
 component is `supported`, `unsupported`, `unknown`, `deferred`, or `failed`.
 Only all-supported results are `complete`. Unattempted and failed components
 carry typed refusal codes and remedies. Stop reasons identify declared leaves,
-budget, call slots, context, or child failure. A partial receipt exits zero
-because it is the requested bounded result; invalid input or infrastructure
-refusals exit nonzero and print a remedy.
+budget, call slots, context, or child failure. The CLI writes the full typed
+receipt to stdout and exits 2 when a model failure leaves a group without all
+its supported answers (`model_outcome: failed`). An HTTP success with unusable
+response content counts as a model failure across both adapters. Plans that
+admit zero groups, including zero-budget plans, exit 0 with
+`model_outcome: plan_only`. A receipt has `model_outcome: recovered` and exit 0
+when a model call failed and all declared components are supported in the end. A
+complete run without a failed model call has no `model_outcome`. Other bounded
+partial results exit 0, including when a group recovered and the plan deferred other
+components.
+Invalid input or infrastructure refusals exit nonzero and print a remedy.
 
 Each child uses the existing witnessed component answer contract; the compact
 receipt's status refers to that child's component with the same name. The

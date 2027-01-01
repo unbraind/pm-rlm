@@ -16,6 +16,7 @@ import type { CommandHandlerContext, ExtensionApi, FlagDefinition } from '@unbra
 import { parseFilter } from './environment.ts';
 import { evidenceRlm, resumeRlm, replayRlm, runRlm, treeRlm } from './engine.ts';
 import { integer, RlmError, RlmTranscriptError } from './errors.ts';
+import type { RlmModelOutcome } from './errors.ts';
 import { RLM_FIELDS } from './ledger.ts';
 import type { RlmReuseIdentity } from './reuse-contract.ts';
 import type { RlmSettings } from './types.ts';
@@ -45,6 +46,11 @@ function evaluationOutput(result: RlmEvalResult): Record<string, unknown> {
   /** Convert only metric nulls; known numbers and nonnumeric provenance remain intact. */
   const metrics = (value: RlmEvalMetrics | RlmEvalSummary): Record<string, unknown> => Object.fromEntries(Object.entries(value).map(([key, count]) => [key, count === null ? 'unknown' : count]));
   return { ...result, summary: { truncated: metrics(result.summary.truncated), recursive: metrics(result.summary.recursive) }, ...(result.rows === undefined ? {} : { rows: result.rows.map(row => ({ ...row, truncated: metrics(row.truncated), recursive: metrics(row.recursive) })) }) };
+}
+
+/** Use the host's structured exit status while retaining the complete receipt on stdout. */
+function controllerOutput(result: { model_outcome?: RlmModelOutcome }): Record<string, unknown> {
+  return result.model_outcome === 'failed' ? { ...result, exit_code: 2 } : { ...result };
 }
 
 /** Dispatch commands through the same SDK engine used by embedded clients. */
@@ -105,14 +111,14 @@ export async function runCommand(command: string, ctx: CommandHandlerContext): P
       try { declaration = JSON.parse(operand(ctx.options.plan, '--plan')) as Record<string, unknown>; }
       catch { throw new RlmReconcileError('invalid', 'Invalid --plan JSON', 'Supply --plan with structure and two arms'); }
       const structure = parseQuestionStructure(declaration?.structure);
-      return { ...await reconcileRlm(argument, { workspace: ctx.pm_root, structure, arms: parseReconcileArms(declaration.arms, structure.map(part => part.name)), reserved_tokens: numericOperand(ctx.options.budgetTokens, '--budget-tokens'), scope, settings, author }) };
+      return controllerOutput(await reconcileRlm(argument, { workspace: ctx.pm_root, structure, arms: parseReconcileArms(declaration.arms, structure.map(part => part.name)), reserved_tokens: numericOperand(ctx.options.budgetTokens, '--budget-tokens'), scope, settings, author }));
     }
     if (command === 'adaptive') {
       let structure: unknown;
       try { structure = JSON.parse(operand(ctx.options.structure, '--structure')); }
       catch { throw new RlmAdaptiveError('invalid', 'Invalid --structure JSON', 'Supply --structure as an array of {name,question} parts'); }
       if (ctx.options.budgetTokens === undefined) throw new RlmAdaptiveError('invalid', 'Missing declared budget', 'Supply --budget-tokens as an unsigned decimal integer, including zero');
-      return { ...await adaptiveRlm(argument, { workspace: ctx.pm_root, structure: parseQuestionStructure(structure), remaining_tokens: numericOperand(ctx.options.budgetTokens, '--budget-tokens'), scope, settings, author }) };
+      return controllerOutput(await adaptiveRlm(argument, { workspace: ctx.pm_root, structure: parseQuestionStructure(structure), remaining_tokens: numericOperand(ctx.options.budgetTokens, '--budget-tokens'), scope, settings, author }));
     }
     return { ...await runRlm(argument, { workspace: ctx.pm_root, scope, settings, reuse_identity, ...(ctx.options.components === undefined ? {} : { components: componentOperand(ctx.options.components) }), author }) };
   } catch (error) {

@@ -1,6 +1,21 @@
 import path, { win32 } from 'node:path';
+import type { RlmAnswerComponent, RlmCall } from './types.ts';
 /** Stable refusal codes usable by embedded loops and host commands. */
 export type RlmErrorCode = 'budget' | 'depth' | 'calls' | 'scope' | 'invalid' | 'incomplete' | 'model' | 'busy' | 'replay' | 'evidence';
+/** Model-specific outcome for a bounded controller receipt. */
+export type RlmModelOutcome = 'plan_only' | 'recovered' | 'failed';
+/** Facts about a controller group, including model refusals in nested calls. */
+export interface RlmGroupExecution { model_failed: boolean; supported: boolean }
+/** Read model failure and answer completeness from the group's native results. */
+export function groupExecution(calls: RlmCall[], answers: RlmAnswerComponent[] | undefined, refusal: RlmErrorCode | undefined): RlmGroupExecution {
+  return { model_failed: refusal === 'model' || calls.some(call => call.failure?.code === 'model'), supported: answers?.every(part => part.status === 'supported') === true };
+}
+/** Classify the whole receipt from all group results after execution finishes. */
+export function executionModelOutcome(groups: RlmGroupExecution[], complete: boolean): 'failed' | 'recovered' | undefined {
+  const failed = groups.filter(group => group.model_failed);
+  if (failed.some(group => !group.supported)) return 'failed';
+  if (complete && failed.length > 0) return 'recovered';
+}
 /** Expected failure without raw transport errors, local paths or credentials. */
 export class RlmError extends Error {
   /** Stable machine-readable refusal category. */
