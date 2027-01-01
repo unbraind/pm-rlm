@@ -1,6 +1,6 @@
 {
   "name": "pm-rlm",
-  "version": "2026.12.31",
+  "version": "2027.1.1",
   "description": "Recursive language models with a typed pm environment and durable call ledger",
   "repository": {
     "type": "git",
