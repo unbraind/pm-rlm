@@ -35,7 +35,7 @@ test('HTTP adapters use real endpoints, transient env credentials and provider u
   const privateKey = randomUUID();
   process.env.RLM_ADAPTER_TEST_KEY = privateKey;
   t.after(() => { delete process.env.RLM_ADAPTER_TEST_KEY; });
-  payload = { choices: [{ message: { content: 'ok' } }], usage: { prompt_tokens: 11, completion_tokens: 2 } };
+  payload = { choices: [{ message: { content: 'ok', refusal: '' } }], usage: { prompt_tokens: 11, completion_tokens: 2 } };
   assert.deepEqual(await compatible.complete(request), { text: 'ok', tokens_in: 11, tokens_out: 2 });
   assert.equal(authorization, `Bearer ${privateKey}`);
   assert.equal(received.max_tokens, 64);

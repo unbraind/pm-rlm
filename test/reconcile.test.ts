@@ -148,20 +148,21 @@ test('paired history refusal is replayable and recursive calls share the global 
 });
 
 /** Execute the native host asynchronously so the HTTP fixture can serve both arms. */
-async function native(root: string, workspace: string, plan: string, json: boolean): Promise<string> {
+async function native(root: string, workspace: string, plan: string, json: boolean, status = 0): Promise<string> {
   const child = spawn(process.execPath, [join(import.meta.dirname, '../node_modules/@unbrained/pm-cli/dist/cli.js'), 'rlm', 'reconcile', 'Explain', '--plan', plan, '--budget-tokens', '200000', ...(json ? ['--json'] : [])], { cwd: root, env: { ...process.env, PM_PATH: workspace }, stdio: ['ignore', 'pipe', 'pipe'] });
   let stdout = ''; let stderr = '';
   child.stdout.on('data', data => { stdout += String(data); });
   child.stderr.on('data', data => { stderr += String(data); });
-  return new Promise((resolve, reject) => { child.on('error', reject); child.on('close', code => { try { assert.equal(code, 0, stderr); resolve(stdout); } catch (error) { reject(error); } }); });
+  return new Promise((resolve, reject) => { child.on('error', reject); child.on('close', code => { try { assert.equal(code, status, stderr); resolve(stdout); } catch (error) { reject(error); } }); });
 }
 
-test('paired native CLI emits compact TOON and JSON with typed input refusals', async t => {
+test('paired native CLI preserves TOON and JSON and exits 2 with a partial model failure receipt', async t => {
   const { workspace, root, client } = await tracker(t);
   const id = (await client.create({ title: 'Native source' })).item.id;
   let requests = 0;
   const { endpoint } = await httpFixture(t, async (request, response) => {
     requests++;
+    if (requests === 13) { response.writeHead(503).end(); return; }
     const body = await requestBody(request);
     response.end(JSON.stringify({ response: pairedResponse({ prompt: body.prompt as string, max_output_tokens: 512, context_tokens: 32768 }, id), prompt_eval_count: 50, eval_count: 20 }));
   });
@@ -180,6 +181,12 @@ test('paired native CLI emits compact TOON and JSON with typed input refusals', 
     assert.ok(Buffer.byteLength(output) < 9000);
   }
   assert.equal(requests, 12);
+  const failed = JSON.parse(await native(root, workspace, plan, true, 2)) as RlmReconcileResult & { exit_code: number };
+  assert.equal(failed.exit_code, 2);
+  assert.equal(failed.status, 'partial');
+  assert.equal(failed.arms[0].groups[0].refusal?.code, 'model');
+  assert.equal(failed.arms[1].groups.length, 2);
+  assert.ok(failed.comparisons.every(part => part.relation === 'unresolved'));
   const ctx = { command: 'rlm reconcile', pm_root: workspace, args: ['Explain'], options: { plan, budgetTokens: '200000' }, global: {} } as CommandHandlerContext;
   for (const options of [{ ...ctx.options, plan: '{' }, { ...ctx.options, plan: 'null' }, { ...ctx.options, budgetTokens: undefined }, { ...ctx.options, budgetTokens: '1' }]) await assert.rejects(runCommand('reconcile', { ...ctx, options }), /remedy:/);
 });

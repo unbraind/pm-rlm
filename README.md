@@ -228,7 +228,7 @@ Regression subprocess limits use `PM_RLM_TEST_TIMEOUT_SCALE`, a positive finite 
 
 Coverage includes every authored source, script, entry point and ESLint configuration, with unchanged 100% statement, branch, function and line thresholds. The suite uses real scratch trackers built through the SDK; its scripted double replaces only the LM. SIGKILL recovery, exact budget refusal, depth/call limits, partition reconstruction, replay tamper detection, native TOON/JSON and credential/path privacy are verified. The behavioral revert proofs remove SDK read boundaries, fatal evidence-write classification, metric provenance labels and independent npm/Bun packed dispatch, as well as environment casing guards, CLI numeric/string/root validation, root-ancestor and Windows privacy matching, identity path matching and marker-based report replacement, as well as two-phase settlement, pre-response crash accounting, empty-response recovery, redirect rejection, rejected-body cancellation, typed replay observations, Git replacement isolation, checkpoint validation, transport byte and HTTPS guards, scope diagnostics, escaped privacy checks, verified archive checks and seeded answer caps, alongside the calibration, terminal child refusal, observation, scoped privacy, reservation, digest reuse and partition checks. Each regression must fail before exact source bytes are restored.
 
-Exit codes: `0` success; `2` invalid command, scope, model, integrity, replay or executor-conflict failure; `3` exhausted token, depth or call budget. Tool-level refusals can be recovered within a run; an exhausted outer budget ends the command. `test:live` counts refused answers rather than presenting them as successes.
+Exit codes are `0` for success, `2` for command, scope, model, integrity, replay or executor-conflict failures, and `3` for exhausted token, depth or call budgets in native execution. Tool-level refusals can be recovered within a run. `test:live` counts refused answers rather than presenting them as successes.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the ledger schema and resume invariants. The design follows the environment-and-recursion approach of [Recursive Language Models](https://arxiv.org/abs/2512.24601) by Alex L. Zhang, Tim Kraska and Omar Khattab (2025); the tracker ledger, reservations and recovery protocol are this package's implementation.
 
@@ -337,6 +337,9 @@ Zero or tiny budgets return typed partial receipts with deferred components,
 stop reasons and remedies, without inference. Failed children retain terminal
 ledger evidence. TOON/JSON output contains compact statuses and child run ids;
 full answers stay in the child ledgers. This command also works without Git.
+Adaptive and reconcile exit `2` with the full typed receipt on stdout when a
+model failure leaves a group incomplete, and adaptive exits `0` for a
+zero-budget plan (`plan_only`) or a complete recovery (`recovered`).
 See the [SDK example, strategy rules and recovery boundaries](docs/ADAPTIVE-DECOMPOSITION.md)
 and [public-tracker measurements](docs/adaptive-validation.json).
 

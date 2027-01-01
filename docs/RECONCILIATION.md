@@ -65,7 +65,9 @@ accuracy or replace pm-jev's typed local decisions.
 `RlmReconcileError` preserves a stable `code` and corrective `remedy`. CLI input
 and integrity refusals exit 2; admission budget/call/depth refusals exit 3.
 Operational group failures return a `partial` receipt with a typed refusal and
-preserved cost; callers must inspect `status` and `comparisons`, even on exit 0.
+preserved cost. A model failure that leaves a group without all its supported
+answers sets `model_outcome: failed` and exits 2 with the receipt on stdout.
+Callers must inspect `status` and `comparisons` for unresolved evidence on exit 0.
 Do not treat unavailable answers as agreement. An interrupted controller is not
 automatically resumed; retained native runs remain inspectable, and completion
 requires starting a new explicitly budgeted comparison. Tracker storage failures

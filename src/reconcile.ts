@@ -6,7 +6,8 @@ import { blobDigest } from './blobs.ts';
 import { initialRlmCharge, prepareRlmRun, replayRlm } from './engine.ts';
 import type { RlmRunOptions } from './engine.ts';
 import { matches, parseFilter, readCorpus } from './environment.ts';
-import { assertLedgerPrivacy, estimateTokens, integer, record, RlmError } from './errors.ts';
+import { assertLedgerPrivacy, estimateTokens, integer, record, recordModelOutcome, RlmError } from './errors.ts';
+import type { RlmModelOutcome } from './errors.ts';
 import { readRlmSettings } from './settings.ts';
 import type { RlmAnswerComponent } from './types.ts';
 
@@ -42,6 +43,7 @@ export interface RlmReconcileResult {
   run: string;
   boundary: { digest: string; items: number };
   status: 'complete' | 'partial';
+  model_outcome?: RlmModelOutcome;
   interpretation: 'exact_answer_comparison_not_truth';
   token_usage: 'reported_or_estimated';
   budget: { reserved: number; allocated: number; charged: number; remaining: number };
@@ -110,6 +112,7 @@ async function executeReconciliation(question: string, options: RlmReconcileOpti
         }
         const cleanup = refusal === undefined ? undefined : await child.ledger.failUnfinished(child.run, { code: refusal.code, reason: 'Paired execution stopped' });
         const state = cleanup?.state ?? await child.ledger.load(child.run);
+        recordModelOutcome(receipt, state.calls, refusal === undefined ? components : undefined, refusal?.code);
         const responses = state.calls.flatMap(call => call.steps.flatMap(step => step.response === undefined ? [] : [step.response]));
         const group: RlmReconcileGroup = { run: child.run, charged: state.reserved_tokens, calls: state.calls.length, tokens_in: responses.reduce((sum, response) => sum + response.tokens_in, 0), tokens_out: responses.reduce((sum, response) => sum + response.tokens_out, 0), components: refusal === undefined ? components : [], ...(refusal === undefined ? {} : { refusal, cleanup_skipped: cleanup!.skipped }) };
         target.groups.push(group);

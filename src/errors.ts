@@ -1,6 +1,15 @@
 import path, { win32 } from 'node:path';
+import type { RlmAnswerComponent, RlmCall } from './types.ts';
 /** Stable refusal codes usable by embedded loops and host commands. */
 export type RlmErrorCode = 'budget' | 'depth' | 'calls' | 'scope' | 'invalid' | 'incomplete' | 'model' | 'busy' | 'replay' | 'evidence';
+/** Model-specific outcome for a bounded controller receipt. */
+export type RlmModelOutcome = 'plan_only' | 'recovered' | 'failed';
+/** Retain model failure evidence from a group, including nested refusals. An incomplete group takes precedence over recovery. */
+export function recordModelOutcome(receipt: { model_outcome?: RlmModelOutcome }, calls: RlmCall[], answers: RlmAnswerComponent[] | undefined, refusal: RlmErrorCode | undefined): void {
+  if (receipt.model_outcome === 'failed') return;
+  if (refusal !== 'model' && !calls.some(call => call.failure?.code === 'model')) return;
+  receipt.model_outcome = answers?.every(part => part.status === 'supported') ? 'recovered' : 'failed';
+}
 /** Expected failure without raw transport errors, local paths or credentials. */
 export class RlmError extends Error {
   /** Stable machine-readable refusal category. */

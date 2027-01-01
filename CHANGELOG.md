@@ -5,6 +5,7 @@
 ### Fixed
 
 - Resolve CLI model ledger authors from project defaults ([pm-rlm-slrm](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-slrm.toon))
+- Adaptive CLI exits zero after model transport failure ([pm-rlm-dsce](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-dsce.toon))
 
 ### Other
 

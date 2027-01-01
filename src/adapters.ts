@@ -46,7 +46,9 @@ export class HttpModel implements RlmModel {
       let outputTokens: unknown;
       if (compatible) {
         if (!Array.isArray(result.choices) || result.choices.length === 0) throw new RlmError('model', 'Model response has no choices');
-        output = text(record(record(result.choices[0]).message).content);
+        const message = record(record(result.choices[0]).message);
+        if (typeof message.refusal === 'string' && message.refusal.length > 0) throw new RlmError('model', 'Model provider refused the request');
+        output = text(message.content);
         const usage = result.usage === undefined ? {} : record(result.usage);
         inputTokens = usage.prompt_tokens; outputTokens = usage.completion_tokens;
       } else {
