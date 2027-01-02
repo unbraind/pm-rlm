@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Require pm 2027.1.2 and register all fields in one call, so the first model run in a large tracker takes seconds ([pm-rlm-add-fields-once](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/features/pm-rlm-add-fields-once.toon))
+
 ### Fixed
 
 - A test fails when telemetry still writes into the folder that it removes ([pm-rlm-test-telemetry](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-test-telemetry.toon))

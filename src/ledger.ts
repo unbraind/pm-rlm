@@ -82,11 +82,13 @@ export class RlmLedger {
   /** Persist package schema through native SDK schema mutations. */
   async registerFields(): Promise<void> {
     const registered = (await sdkRead(() => this.client.schemaListFields())).fields;
-    for (const field of RLM_FIELDS) {
+    const missing = RLM_FIELDS.filter(field => {
       const previous = registered.find(entry => entry.key === field.name);
       if (previous !== undefined && previous.type !== field.type) throw new RlmError('invalid', 'Incompatible existing rlm schema field');
-      if (previous === undefined) await this.mutate(() => this.client.schemaAddField(field.name, { type: field.type, description: 'Recursive model ledger data', author: this.author }));
-    }
+      return previous === undefined;
+    });
+    // In one call pm looks at the stored items once, and registers all fields or none.
+    if (missing.length > 0) await this.mutate(() => this.client.schemaAddFields(missing.map(({ name, type }) => ({ key: name, type, description: 'Recursive model ledger data' })), { author: this.author }));
   }
   /** Allocate a canonical SDK id before creating the root call. */
   async newRunId(): Promise<string> {
