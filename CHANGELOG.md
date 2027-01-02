@@ -1,10 +1,15 @@
 # Changelog
 
-## 2027.1.2 - 2027-01-02
+## Unreleased
 
 ### Fixed
 
 - A test fails when telemetry still writes into the folder that it removes ([pm-rlm-test-telemetry](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-test-telemetry.toon))
+
+## 2027.1.2 - 2027-01-02
+
+### Fixed
+
 - Require pm 2026.11.23, because with older versions a command started through the SDK can wait forever ([pm-rlm-minimum-pm](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-minimum-pm.toon))
 
 ### Security
