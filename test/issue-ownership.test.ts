@@ -82,7 +82,8 @@ test('SDK and JSON and TOON CLI reads preserve issue ownership in a non-git trac
     sdk.items.forEach(verifyOwnership);
     assertOwnershipRead(native, sdk.items, 'SDK');
     const inherited = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/GIT_|^PM_|TOKEN|SECRET|PASSWORD|CREDENTIAL|API_KEY|NPM_MEDIA_SERVER|^NODE_TEST_CONTEXT$/i.test(key)));
-    const environment = { ...inherited, HOME: root, PM_PATH: pmRoot, GIT_CEILING_DIRECTORIES: root, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1', NPM_CONFIG_USERCONFIG: devNull };
+    // The telemetry of pm writes in the background, also while the folder is removed at the end.
+    const environment = { ...inherited, HOME: root, PM_TELEMETRY_DISABLED: '1', PM_PATH: pmRoot, GIT_CEILING_DIRECTORIES: root, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1', NPM_CONFIG_USERCONFIG: devNull };
     for (const format of ['json', 'toon']) {
       const child = spawnSync(process.execPath, [join(repository, 'node_modules/@unbrained/pm-cli/dist/cli.js'), 'list', '--all', '--full', '--strict-read', '--output-budget', 'unbounded', '--output-limit', 'unbounded', '--no-extensions', '--format', format], { cwd: root, env: environment, encoding: 'utf8', timeout: 60000 });
       assert.equal(child.status, 0, child.stderr);
