@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- Name pm 2026.11.23 as the oldest supported version ([pm-rlm-minimum-pm](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-minimum-pm.toon))
+- Require pm 2026.11.23, because with older versions a command started through the SDK can wait forever ([pm-rlm-minimum-pm](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-minimum-pm.toon))
 
 ### Security
 
