@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- Outside a running pm, a read misses the items of package types ([pm-rlm-package-types-outside](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-package-types-outside.toon))
+- Read all items in a project with item types of other packages, so runs work there with pm 2027.1.2 ([pm-rlm-package-types-outside](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-package-types-outside.toon))
 - A test fails when telemetry still writes into the folder that it removes ([pm-rlm-test-telemetry](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-test-telemetry.toon))
 
 ### Other

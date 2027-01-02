@@ -85,7 +85,7 @@ async function prepareReuse(question: string, options: RlmReuseOptions): Promise
   const selection = request.selection;
   const reuse_identity = request.identity;
   const sourceLedger = new RlmLedger(options.workspace, options.author);
-  const rows = certifyCompleteListResult(await sourceLedger.client.listAllComplete({ includeBody: true })).items;
+  const rows = (await sourceLedger.corpus({ includeBody: true })).items;
   const row = rows.find(row => row.id === selection.run);
   const selectedRow = rows.find(row => row.id === selection.call);
   if (selectedRow !== undefined && (selectedRow.rlm_run !== selection.run || !selectedRow.tags.includes('rlm:call'))) return { status: 'skipped', reason: 'foreign', remedy: 'Select a run created by pm-rlm in this tracker' };

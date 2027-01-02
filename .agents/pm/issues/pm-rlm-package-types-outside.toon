@@ -1,23 +1,26 @@
 id: pm-rlm-package-types-outside
-title: "Outside a running pm, a read misses the items of package types"
-description: "A program that reads the corpus of pm-rlm without a running pm got a list without the items whose type comes from a package, and the list was called complete. pm 2027.1.2 refuses such a list, so the read ended with: Workspace data could not be read completely."
+title: "Read all items in a project with item types of other packages, so runs work there with pm 2027.1.2"
+description: "The ledger of pm-rlm read the list of items without the types of installed packages. Before pm 2027.1.2 such a list missed items and was called complete. pm 2027.1.2 refuses it, so rlm run, tree, resume, replay and evidence ended with: Workspace data could not be read completely. A read outside of a running pm had the same gap."
 type: Issue
 status: closed
 priority: 2
 tags[1]: compatibility
 created_at: "2027-01-02T13:13:40.621Z"
-updated_at: "2027-01-02T13:13:49.587Z"
+updated_at: "2027-01-02T13:29:36.500Z"
 closed_at: "2027-01-02T13:13:49.546Z"
 completed_at: "2027-01-02T13:13:49.546Z"
 author: claude-orchestrator
-acceptance_criteria: "The read has the items of package types too, and starts no hook of a package."
-repro_steps: "Create an item of a type from a package, and call readCorpus outside of a pm command."
-resolution: "Outside a running pm the installed packages are loaded once for their item types, and the read itself runs without them."
-expected_result: Both items.
-actual_result: Both items.
-files[3]{path,scope}:
+acceptance_criteria: "Every complete read of the package has the items of package types too, inside and outside of a running pm, and starts no hook of a package."
+repro_steps: "Install a package that registers an item type, create an item of it, and run pm rlm tree with pm-rlm 2027.1.2 and pm 2027.1.2."
+resolution: "All complete reads use one function, which lends the item types of the running pm to the read. Outside a running pm the installed packages are loaded for their types when the project has such an item."
+expected_result: "The run, or that there is none."
+actual_result: "With pm-rlm 2027.1.2: Workspace data could not be read completely. Now: Run checkpoint was not found, as in a project without such items."
+files[6]{path,scope}:
+  src/ledger.ts,project
   src/package-types.ts,project
+  src/repair.ts,project
+  src/reuse.ts,project
   test/package-types.test.ts,project
   test/revert.ts,project
-close_reason: "A test reads both items outside of a running pm with pm 2027.1.2, and no hook of the package runs. The 52 revert proofs pass."
+close_reason: "The five commands answer in a project with an item of a package type as they do without one. Tests read the corpus and the ledger inside and outside of a running pm, and no hook of the package runs."
 body: ""

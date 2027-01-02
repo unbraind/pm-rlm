@@ -54,7 +54,7 @@ async function readCheckpoint(ledger: RlmLedger, run: string, description: strin
 /** An undeclared native allocation cannot release its controller's remaining authority. */
 async function hasUntrackedChild(ledger: RlmLedger, run: string, checkpoint: RlmRepairCheckpoint): Promise<boolean> {
   const expected = new Set(checkpoint.targets.flatMap((target, index) => target.kind === 'repair' ? [repairChildId(run, index)] : []));
-  const corpus = certifyCompleteListResult(await ledger.client.listAllComplete());
+  const corpus = await ledger.corpus();
   for (const item of corpus.items) {
     if (!ownedCall(item, item.id, run) || expected.has(item.id)) continue;
     try {
