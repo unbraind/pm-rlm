@@ -26,7 +26,9 @@ test('a run sees items of a package type, starts no hook of the package and leav
   const { workspace, hookRan, task, plant } = await garden(t);
   await runWithActiveExtensions({ path: workspace }, async () => {
     const before = getActiveExtensionRegistrations();
-    const { items, complete_list } = await readCorpus(workspace);
+    let corpus: Awaited<ReturnType<typeof readCorpus>> | undefined;
+    await assert.doesNotReject(async () => { corpus = await readCorpus(workspace); }, 'pm refuses a list without the types of the packages');
+    const { items, complete_list } = corpus!;
     assert.deepEqual(items.map(item => item.id).sort(), [plant, task].sort());
     assert.equal(complete_list.item_count, 2);
     const context = await createRlmContext({ workspace, budget: 10_000, scope: { type: 'Plant' } });
@@ -36,7 +38,9 @@ test('a run sees items of a package type, starts no hook of the package and leav
   assert.equal(existsSync(hookRan), false);
 });
 
-test('outside a running pm the read knows the types of pm and of the project', async t => {
-  const { workspace, task } = await garden(t);
-  assert.deepEqual((await readCorpus(workspace)).items.map(item => item.id), [task]);
+test('outside a running pm the read knows the types of the installed packages too, and starts no hook', async t => {
+  const { workspace, hookRan, task, plant } = await garden(t);
+  assert.deepEqual((await readCorpus(workspace)).items.map(item => item.id).sort(), [plant, task].sort());
+  assert.equal(existsSync(hookRan), false);
+  assert.equal(getActiveExtensionRegistrations(), null);
 });
