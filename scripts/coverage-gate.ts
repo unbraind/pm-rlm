@@ -34,9 +34,16 @@ import { testEnvironment } from './environment.ts';
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
+import { availableParallelism } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
 
 import { commandRoot, isMainInvocation } from "./main-invocation.ts";
+
+/**
+ * How many test files run at the same time. A runner of GitHub does nothing else, so each core gets a file. Other hosts
+ * have more to do and run 2. PM_TEST_CONCURRENCY sets another number.
+ */
+const concurrency = process.env.PM_TEST_CONCURRENCY ?? (process.env.RUNNER_ENVIRONMENT === "github-hosted" ? availableParallelism() : 2);
 
 /** Coverage dimensions enforced independently, matching the c8 summary keys. */
 const DIMENSIONS = ["statements", "branches", "functions", "lines"] as const;
@@ -265,7 +272,7 @@ function runC8(root: string, config: CoverageGateConfig, inventory: SourceInvent
       join(root, "coverage"),
       process.execPath,
       "--test",
-      "--test-concurrency=2",
+      `--test-concurrency=${concurrency}`,
       ...config.tests,
     ],
     { cwd: root, env, stdio: "inherit" },
