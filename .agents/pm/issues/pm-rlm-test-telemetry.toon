@@ -1,0 +1,21 @@
+id: pm-rlm-test-telemetry
+title: A test fails when telemetry still writes into the folder that it removes
+description: "The ownership test starts pm with its own home folder and removes all PM_ variables first, also the one that switches telemetry off. pm then writes telemetry in the background, and when the test removes the folder in that moment, it fails with ENOTEMPTY. That stopped the release of 2 January until a second run."
+type: Issue
+status: closed
+priority: 3
+tags[1]: test
+created_at: "2027-01-02T08:21:11.517Z"
+updated_at: "2027-01-02T08:21:14.863Z"
+closed_at: "2027-01-02T08:21:14.842Z"
+completed_at: "2027-01-02T08:21:14.842Z"
+author: claude-orchestrator
+acceptance_criteria: The test starts pm without telemetry.
+repro_steps: Run test/issue-ownership.test.ts on a busy host.
+resolution: The environment of the test switches telemetry off after the filter.
+expected_result: pass
+actual_result: pass
+files[1]{path,scope}:
+  test/issue-ownership.test.ts,project
+close_reason: "The test passes, and pm starts with PM_TELEMETRY_DISABLED, so nothing writes into the folder after the command has ended."
+body: ""
