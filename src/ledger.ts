@@ -13,6 +13,7 @@ import { parseFilter } from './environment.ts';
 import { parseSlice } from './protocol.ts';
 import { validateRlmSettings } from './settings.ts';
 import type { ModelResponse, RlmCall, RlmSettings, RlmSlice, RlmState, RlmStep } from './types.ts';
+import { readWithPackageTypes } from './package-types.ts';
 import type { SchemaFieldDefinition } from '@unbrained/pm-cli/sdk/authoring';
 
 /** Registered fields shared by SDK-created schemas and extension activation. */
@@ -79,14 +80,20 @@ export class RlmLedger {
     this.retryTiming = options.retryTiming ?? {};
     this.client = new PmClient({ pmRoot: workspace, author, noExtensions: true });
   }
+  /** Read all items, also those of a type that another package registers. */
+  async corpus(options: Parameters<PmClient['listAllComplete']>[0] = {}) {
+    return sdkRead(async () => certifyCompleteListResult(await readWithPackageTypes(this.workspace, client => client.listAllComplete(options))));
+  }
   /** Persist package schema through native SDK schema mutations. */
   async registerFields(): Promise<void> {
     const registered = (await sdkRead(() => this.client.schemaListFields())).fields;
-    for (const field of RLM_FIELDS) {
+    const missing = RLM_FIELDS.filter(field => {
       const previous = registered.find(entry => entry.key === field.name);
       if (previous !== undefined && previous.type !== field.type) throw new RlmError('invalid', 'Incompatible existing rlm schema field');
-      if (previous === undefined) await this.mutate(() => this.client.schemaAddField(field.name, { type: field.type, description: 'Recursive model ledger data', author: this.author }));
-    }
+      return previous === undefined;
+    });
+    // In one call pm looks at the stored items once, and registers all fields or none.
+    if (missing.length > 0) await this.mutate(() => this.client.schemaAddFields(missing.map(({ name, type }) => ({ key: name, type, description: 'Recursive model ledger data' })), { author: this.author }));
   }
   /** Allocate a canonical SDK id before creating the root call. */
   async newRunId(): Promise<string> {
@@ -99,7 +106,7 @@ export class RlmLedger {
     const version = (await sdkRead(() => readHistoryEntries(getHistoryPath(this.workspace, run), run))).length;
     // Historical manifests pin every committed version, including one read before a concurrent save.
     const blobs = new RlmBlobs(this.workspace);
-    const corpus = await sdkRead(async () => certifyCompleteListResult(await this.client.listAllComplete({ includeBody: true })));
+    const corpus = await this.corpus({ includeBody: true });
     const root = at === undefined ? corpus.items.find(item => item.id === run) : record(record(await sdkRead(() => this.client.get(run, { at, fields: 'rlm_state', outputBudget: 'unbounded', outputLimit: 'unbounded' }))).item);
     if (root === undefined || typeof root.rlm_state !== 'string') throw new RlmError('invalid', 'Run checkpoint was not found');
     try {
@@ -185,7 +192,7 @@ export class RlmLedger {
   async materialize(state: RlmState, call: RlmCall): Promise<void> {
     assertLedgerPrivacy({ state, call }, this.workspace, state.settings.key_env);
     await this.storage(async blobs => {
-      const corpus = await sdkRead(async () => certifyCompleteListResult(await this.client.listAllComplete()));
+      const corpus = await this.corpus();
       const existing = corpus.items.find(item => item.id === call.id);
       if (existing !== undefined) {
         await this.assertCurrent(state);
@@ -220,7 +227,7 @@ export class RlmLedger {
     const releaseItem = await this.mutate(() => acquireLock(this.workspace, call.id, settings.locks.ttl_seconds, this.author, false, settings.governance.force_required_for_stale_lock, settings.locks.wait_ms));
     await releaseItem();
     await this.mutate(() => this.client.comments(call.id, { add: call.failure === undefined ? `RLM result:\n${call.result}` : `RLM refusal:\n${JSON.stringify(call.failure)}`, ifAbsent: true }));
-    const corpus = await sdkRead(async () => certifyCompleteListResult(await this.client.listAllComplete()));
+    const corpus = await this.corpus();
     const row = corpus.items.find(item => item.id === call.id)!;
     const statuses = resolveRuntimeStatusRegistry((await readSettings(this.workspace)).schema);
     if (!statuses.terminal_statuses.has(row.status)) {
@@ -244,7 +251,7 @@ export class RlmLedger {
   }
   /** Refuse snapshots read outside this lease or superseded by another checkpoint publication. */
   private async assertCurrent(state: RlmState, checkVersion = true): Promise<string> {
-    const corpus = await sdkRead(async () => certifyCompleteListResult(await this.client.listAllComplete({ includeBody: true })));
+    const corpus = await this.corpus({ includeBody: true });
     const expected = this.reads.get(state);
     const token = this.leases.get(state.run);
     const root = corpus.items.find(item => item.id === state.run);
@@ -281,7 +288,7 @@ export class RlmLedger {
   /** Collect unreachable payloads while retaining current and verified historical checkpoint references. */
   async gc(): Promise<{ removed: number; bytes: number }> {
     return this.storage(async blobs => sdkRead(async () => {
-      const corpus = certifyCompleteListResult(await this.client.listAllComplete({ includeBody: true }));
+      const corpus = await this.corpus({ includeBody: true });
       for (const item of corpus.items) if (typeof item.rlm_state === 'string') await blobs.decode(item.rlm_state);
       const streams = await readdir(join(this.workspace, 'history'));
       for (const name of streams) {

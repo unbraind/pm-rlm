@@ -1,0 +1,24 @@
+id: pm-rlm-add-fields-once
+title: "Require pm 2027.1.2 and register all fields in one call, so the first model run in a large tracker takes seconds"
+description: "The first model run registers 7 fields. Each registration was a call of its own, and pm looks at all stored items for each and builds its index again. In a tracker with 3,700 items that took 34 CPU seconds, without any output. pm 2027.1.2 has schemaAddFields, which registers several fields at once, or none of them."
+type: Feature
+status: closed
+priority: 2
+tags[1]: performance
+created_at: "2027-01-02T12:49:57.396Z"
+updated_at: "2027-01-02T12:50:10.030Z"
+closed_at: "2027-01-02T12:50:10.015Z"
+completed_at: "2027-01-02T12:50:10.015Z"
+author: claude-orchestrator
+acceptance_criteria: All missing fields are registered with one call. A field with another type is refused before anything is written.
+resolution: "Existing fields are looked at first, and the missing ones are registered with schemaAddFields. The minimum is pm 2027.1.2."
+expected_result: One call for all fields.
+actual_result: "One call, and 2 CPU seconds."
+files[5]{path,scope}:
+  manifest.json,project
+  package-lock.json,project
+  package.json,project
+  README.md,project
+  src/ledger.ts,project
+close_reason: "In a copy of the public tracker of pm with 3,700 items, registering the fields takes 2 CPU seconds, and 34 before, both with pm 2027.1.2."
+body: ""
