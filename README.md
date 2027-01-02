@@ -148,7 +148,7 @@ Implement `RlmModel` to supply a third-party model. Its `complete({prompt, max_o
 
 The model receives the protocol, subgoal, selected slice and recorded observations. `partition` returns compact `{partition_step,index,estimated_tokens}` references in the model protocol. `spawn` takes `{subgoal,slice:{partition_step:0,index:0}}`, where the step is the zero-based transcript index of a successful partition. The engine resolves the reference to lossless authorized fragments without requiring the parent to copy their text. Explicit fragment slices are also accepted. The exported environment API continues to return full slices. Child tools can access only whole items completely represented by their slice; partial JSON fragments remain visible in the child prompt and can be subdivided for descendants. Invalid JSON, unknown actions, invalid ranges and denied reads become recorded refusals and consume a reserved model step. Depth, call count, total estimated tokens and per-prompt context all bound execution. There is no unrestricted shell, JavaScript execution, filesystem tool or hidden agent delegation.
 
-Configure the model with the audited SDK settings API (host SDK 2026.11.4 or later):
+Configure the model with the audited SDK settings API (host SDK 2026.11.23 or later):
 
 ```ts
 import { writeRlmSettings } from 'pm-rlm';
