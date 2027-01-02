@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Require pm 2026.11.23, because with older versions a command started through the SDK can wait forever ([pm-rlm-minimum-pm](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-minimum-pm.toon))
+
 ### Security
 
 - Use a patched glob in the coverage tool ([pm-rlm-glob-15](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/chores/pm-rlm-glob-15.toon))
