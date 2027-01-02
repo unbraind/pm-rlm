@@ -38,6 +38,9 @@ import { join, relative, resolve, sep } from "node:path";
 
 import { commandRoot, isMainInvocation } from "./main-invocation.ts";
 
+/** How many test files run at the same time: two, and twice as many on a runner of GitHub, which has four cores for this job alone. */
+const concurrency = 2 + 2 * Number(process.env.RUNNER_ENVIRONMENT === "github-hosted");
+
 /** Coverage dimensions enforced independently, matching the c8 summary keys. */
 const DIMENSIONS = ["statements", "branches", "functions", "lines"] as const;
 
@@ -265,7 +268,7 @@ function runC8(root: string, config: CoverageGateConfig, inventory: SourceInvent
       join(root, "coverage"),
       process.execPath,
       "--test",
-      "--test-concurrency=2",
+      `--test-concurrency=${concurrency}`,
       ...config.tests,
     ],
     { cwd: root, env, stdio: "inherit" },

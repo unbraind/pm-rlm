@@ -6,6 +6,10 @@
 
 - A test fails when telemetry still writes into the folder that it removes ([pm-rlm-test-telemetry](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/issues/pm-rlm-test-telemetry.toon))
 
+### Other
+
+- Run a test file on each core of a GitHub runner, so the full suite takes less time ([pm-rlm-parallel-tests](https://github.com/unbraind/pm-rlm/blob/main/.agents/pm/chores/pm-rlm-parallel-tests.toon))
+
 ## 2027.1.2 - 2027-01-02
 
 ### Fixed
